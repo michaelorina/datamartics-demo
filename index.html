@@ -3,1965 +3,1186 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DataMartics — Edge AI Platform | JamboAid Demo</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>DataMartics — Edge AI for African Organisations</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inconsolata:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #0a0e0f;
-  --bg2: #0f1517;
-  --bg3: #141c1e;
-  --border: #1e2c2f;
-  --border2: #243336;
-  --green: #00e5a0;
-  --green-dim: #00e5a030;
-  --amber: #f59e0b;
-  --amber-dim: #f59e0b20;
-  --red: #ef4444;
-  --red-dim: #ef444420;
-  --blue: #38bdf8;
-  --blue-dim: #38bdf815;
-  --text: #e2e8ea;
-  --text2: #8fa3a8;
-  --text3: #4a6268;
-  --mono: 'IBM Plex Mono', monospace;
-  --sans: 'IBM Plex Sans', sans-serif;
-}
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-/* SCANLINE OVERLAY */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
-  pointer-events: none;
-  z-index: 1000;
-}
-
-/* TOPBAR */
-.topbar {
-  background: var(--bg2);
-  border-bottom: 1px solid var(--border);
-  padding: 0 24px;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.topbar-left {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.logo {
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  color: var(--green);
-  text-transform: uppercase;
-}
-
-.logo span {
-  color: var(--text3);
-}
-
-.separator {
-  width: 1px;
-  height: 20px;
-  background: var(--border2);
-}
-
-.org-badge {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--text2);
-  letter-spacing: 0.05em;
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.status-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  padding: 4px 10px;
-  border-radius: 2px;
-  text-transform: uppercase;
-}
-
-.status-pill.online {
-  background: var(--green-dim);
-  border: 1px solid var(--green);
-  color: var(--green);
-}
-
-.status-pill.offline {
-  background: var(--red-dim);
-  border: 1px solid var(--red);
-  color: var(--red);
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.status-dot.pulse {
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-/* NAV TABS */
-.nav-tabs {
-  background: var(--bg2);
-  border-bottom: 1px solid var(--border);
-  padding: 0 24px;
-  display: flex;
-  gap: 0;
-  overflow-x: auto;
-}
-
-.nav-tab {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text3);
-  padding: 12px 20px;
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  white-space: nowrap;
-  transition: all 0.2s;
-  background: none;
-  border-top: none;
-  border-left: none;
-  border-right: none;
-}
-
-.nav-tab:hover { color: var(--text2); }
-.nav-tab.active {
-  color: var(--green);
-  border-bottom-color: var(--green);
-}
-
-/* LAYOUT */
-.main {
-  padding: 24px;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-/* PANELS */
-.panel {
-  display: none;
-}
-.panel.active { display: block; }
-
-/* GRID */
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
-.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
-
-/* CARDS */
-.card {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 20px;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.card-title {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--text3);
-}
-
-.card-badge {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  padding: 2px 8px;
-  border-radius: 2px;
-  text-transform: uppercase;
-}
-
-.badge-green { background: var(--green-dim); color: var(--green); border: 1px solid #00e5a040; }
-.badge-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid #f59e0b30; }
-.badge-red { background: var(--red-dim); color: var(--red); border: 1px solid #ef444430; }
-.badge-blue { background: var(--blue-dim); color: var(--blue); border: 1px solid #38bdf825; }
-
-/* STAT CARDS */
-.stat-value {
-  font-family: var(--mono);
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1;
-  margin-bottom: 6px;
-}
-
-.stat-label {
-  font-size: 12px;
-  color: var(--text2);
-}
-
-.stat-sub {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text3);
-  margin-top: 8px;
-}
-
-/* DB SCHEMA */
-.db-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
-  font-family: var(--mono);
-  font-size: 11px;
-}
-
-.db-item:last-child { border-bottom: none; }
-.db-table { color: var(--blue); }
-.db-count { color: var(--text3); }
-
-/* ACTIVITY FEED */
-.activity-item {
-  display: flex;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
-}
-
-.activity-item:last-child { border-bottom: none; }
-
-.activity-time {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text3);
-  white-space: nowrap;
-  padding-top: 2px;
-  min-width: 50px;
-}
-
-.activity-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  margin-top: 5px;
-  flex-shrink: 0;
-}
-
-.activity-text { color: var(--text2); line-height: 1.5; }
-.activity-text strong { color: var(--text); }
-
-/* TERMINAL */
-.terminal {
-  background: #060d0e;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 20px;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-.term-line { display: flex; gap: 8px; }
-.term-prompt { color: var(--green); }
-.term-cmd { color: var(--text); }
-.term-output { color: var(--text2); padding-left: 16px; }
-.term-success { color: var(--green); padding-left: 16px; }
-.term-warn { color: var(--amber); padding-left: 16px; }
-.term-error { color: var(--red); padding-left: 16px; }
-.term-dim { color: var(--text3); }
-
-/* INSIGHT CARDS */
-.insight-card {
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-left: 3px solid;
-  border-radius: 3px;
-  padding: 16px;
-  margin-bottom: 12px;
-  position: relative;
-  overflow: hidden;
-}
-
-.insight-card::before {
-  content: '';
-  position: absolute;
-  top: 0; right: 0;
-  width: 60px; height: 100%;
-  background: linear-gradient(to left, var(--bg3), transparent);
-}
-
-.insight-card.critical { border-left-color: var(--red); }
-.insight-card.warning { border-left-color: var(--amber); }
-.insight-card.opportunity { border-left-color: var(--green); }
-.insight-card.info { border-left-color: var(--blue); }
-
-.insight-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.insight-icon {
-  font-size: 14px;
-  width: 20px;
-  text-align: center;
-}
-
-.insight-type {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-
-.insight-type.critical { color: var(--red); }
-.insight-type.warning { color: var(--amber); }
-.insight-type.opportunity { color: var(--green); }
-.insight-type.info { color: var(--blue); }
-
-.insight-meta {
-  font-family: var(--mono);
-  font-size: 9px;
-  color: var(--text3);
-  margin-left: auto;
-}
-
-.insight-text-en {
-  font-size: 13px;
-  color: var(--text);
-  line-height: 1.5;
-  margin-bottom: 4px;
-}
-
-.insight-text-sw {
-  font-size: 12px;
-  color: var(--text2);
-  line-height: 1.5;
-  font-style: italic;
-  display: none;
-}
-
-.insight-text-sw.visible { display: block; }
-
-.insight-action {
-  margin-top: 10px;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text3);
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
-}
-
-/* LANG TOGGLE */
-.lang-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.lang-btn {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  padding: 5px 12px;
-  cursor: pointer;
-  background: none;
-  border: none;
-  color: var(--text3);
-  transition: all 0.2s;
-  text-transform: uppercase;
-}
-
-.lang-btn.active {
-  background: var(--green-dim);
-  color: var(--green);
-}
-
-/* WHATSAPP MOCKUP */
-.phone-shell {
-  width: 300px;
-  background: #111b21;
-  border-radius: 20px;
-  padding: 16px;
-  border: 1px solid var(--border2);
-  box-shadow: 0 0 60px rgba(0,229,160,0.05);
-}
-
-.phone-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #1f2d33;
-  margin-bottom: 12px;
-}
-
-.phone-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--green-dim);
-  border: 1px solid var(--green);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-}
-
-.phone-name { font-size: 13px; font-weight: 600; color: #e9edef; }
-.phone-sub { font-size: 11px; color: #8696a0; }
-
-.message-bubble {
-  background: #005c4b;
-  border-radius: 8px 8px 2px 8px;
-  padding: 10px 12px;
-  margin-bottom: 6px;
-  max-width: 85%;
-  margin-left: auto;
-  position: relative;
-}
-
-.message-bubble.received {
-  background: #202c33;
-  border-radius: 8px 8px 8px 2px;
-  margin-left: 0;
-  margin-right: auto;
-}
-
-.message-text {
-  font-size: 12px;
-  color: #e9edef;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-.message-time {
-  font-size: 10px;
-  color: #8696a0;
-  text-align: right;
-  margin-top: 4px;
-}
-
-.message-status { color: #53bdeb; }
-
-/* SMS FALLBACK */
-.sms-shell {
-  background: #1a1a1a;
-  border-radius: 16px;
-  padding: 14px;
-  border: 1px solid #2a2a2a;
-  width: 280px;
-}
-
-.sms-bubble {
-  background: #0b57d0;
-  border-radius: 16px 16px 4px 16px;
-  padding: 10px 14px;
-  font-size: 12px;
-  color: white;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-/* AI THINKING ANIMATION */
-.ai-thinking {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-
-.ai-dot {
-  width: 4px;
-  height: 4px;
-  background: var(--green);
-  border-radius: 50%;
-  animation: blink 1.4s infinite;
-}
-
-.ai-dot:nth-child(2) { animation-delay: 0.2s; }
-.ai-dot:nth-child(3) { animation-delay: 0.4s; }
-
-@keyframes blink {
-  0%, 80%, 100% { opacity: 0.2; }
-  40% { opacity: 1; }
-}
-
-/* OFFLINE TOGGLE */
-.network-control {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  margin-bottom: 16px;
-}
-
-.toggle-switch {
-  width: 40px;
-  height: 20px;
-  background: var(--green);
-  border-radius: 10px;
-  position: relative;
-  cursor: pointer;
-  transition: background 0.3s;
-}
-
-.toggle-switch.off { background: var(--red); }
-
-.toggle-knob {
-  width: 16px;
-  height: 16px;
-  background: white;
-  border-radius: 50%;
-  position: absolute;
-  top: 2px;
-  left: 22px;
-  transition: left 0.3s;
-}
-
-.toggle-switch.off .toggle-knob { left: 2px; }
-
-.toggle-label {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--text2);
-}
-
-/* QUEUE ITEMS */
-.queue-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  background: var(--amber-dim);
-  border: 1px solid #f59e0b30;
-  border-radius: 2px;
-  margin-bottom: 6px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--amber);
-}
-
-.queue-item.sent {
-  background: var(--green-dim);
-  border-color: #00e5a030;
-  color: var(--green);
-}
-
-/* ARCHITECTURE DIAGRAM */
-.arch-diagram {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0;
-  align-items: center;
-  padding: 32px 0;
-}
-
-.arch-node {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.arch-box {
-  background: var(--bg3);
-  border: 1px solid var(--border2);
-  border-radius: 4px;
-  padding: 14px 10px;
-  text-align: center;
-  width: 100%;
-  position: relative;
-}
-
-.arch-icon { font-size: 22px; margin-bottom: 6px; }
-.arch-name {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text2);
-  letter-spacing: 0.05em;
-  line-height: 1.4;
-}
-
-.arch-sub {
-  font-size: 9px;
-  color: var(--text3);
-  margin-top: 4px;
-  font-family: var(--mono);
-}
-
-.arch-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text3);
-  font-size: 18px;
-}
-
-.arch-api {
-  font-family: var(--mono);
-  font-size: 9px;
-  color: var(--text3);
-  margin-top: 8px;
-  text-align: center;
-  padding: 4px 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  width: 100%;
-}
-
-/* SECTION HEADERS */
-.section-header {
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.section-title {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--text3);
-}
-
-/* BUTTONS */
-.btn {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 7px 16px;
-  border-radius: 2px;
-  cursor: pointer;
-  border: 1px solid;
-  transition: all 0.2s;
-}
-
-.btn-green {
-  background: var(--green-dim);
-  border-color: var(--green);
-  color: var(--green);
-}
-
-.btn-green:hover {
-  background: var(--green);
-  color: var(--bg);
-}
-
-.btn-amber {
-  background: var(--amber-dim);
-  border-color: var(--amber);
-  color: var(--amber);
-}
-
-/* PROGRESS BAR */
-.progress-bar {
-  height: 3px;
-  background: var(--border);
-  border-radius: 2px;
-  overflow: hidden;
-  margin-top: 6px;
-}
-
-.progress-fill {
-  height: 100%;
-  background: var(--green);
-  border-radius: 2px;
-  transition: width 1s ease;
-}
-
-.progress-fill.amber { background: var(--amber); }
-.progress-fill.red { background: var(--red); }
-
-/* ROI CALCULATOR */
-.calc-input {
-  width: 100%;
-  background: var(--bg);
-  border: 1px solid var(--border2);
-  color: var(--text);
-  font-family: var(--mono);
-  font-size: 14px;
-  padding: 10px 12px;
-  border-radius: 2px;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.calc-input:focus { border-color: var(--green); }
-
-.calc-label {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text3);
-  margin-bottom: 6px;
-  margin-top: 14px;
-  display: block;
-}
-
-.calc-result-big {
-  font-family: var(--mono);
-  font-size: 32px;
-  font-weight: 600;
-  color: var(--green);
-  margin: 4px 0;
-}
-
-.two-way-msg {
-  margin-top: 10px;
-}
-
-/* TYPING CURSOR */
-.cursor {
-  display: inline-block;
-  width: 8px;
-  height: 14px;
-  background: var(--green);
-  animation: blink-cursor 1s infinite;
-  vertical-align: middle;
-  margin-left: 2px;
-}
-
-@keyframes blink-cursor {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
-
-/* ANALYSIS RUNNING */
-.analysis-step {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--text3);
-  opacity: 0;
-  transform: translateY(4px);
-  transition: all 0.4s;
-}
-
-.analysis-step.done {
-  opacity: 1;
-  transform: translateY(0);
-  color: var(--text2);
-}
-
-.analysis-step.done .step-icon { color: var(--green); }
-.analysis-step.running .step-icon {
-  color: var(--amber);
-}
-.analysis-step.running {
-  opacity: 1;
-  transform: translateY(0);
-  color: var(--amber);
-}
-
-.step-icon { width: 14px; text-align: center; }
-
-/* SCROLLBAR */
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
-
-/* RESPONSIVE */
-@media (max-width: 900px) {
-  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-  .arch-diagram { grid-template-columns: 1fr; }
-  .arch-arrow { transform: rotate(90deg); }
-}
-
-.gap-16 { gap: 16px; }
-.mt-16 { margin-top: 16px; }
-.mt-24 { margin-top: 24px; }
-.flex { display: flex; }
-.items-center { align-items: center; }
-.justify-between { justify-content: space-between; }
-
-/* PHARMACY MODE BANNER */
-.mode-banner {
-  background: var(--amber-dim);
-  border: 1px solid #f59e0b30;
-  border-radius: 3px;
-  padding: 10px 16px;
-  margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--amber);
-}
-
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#070b0c;--s1:#0d1416;--s2:#111c1f;
+    --b1:#1a2628;--b2:#223033;
+    --green:#00d48c;--gdim:#00d48c18;--glow:#00d48c30;
+    --amber:#f0a500;--adim:#f0a50018;
+    --red:#f05555;--rdim:#f0555518;
+    --blue:#5bc8f5;--bdim:#5bc8f514;
+    --t1:#dde6e8;--t2:#6e8e94;--t3:#2e4448;
+    --mono:'Inconsolata',monospace;
+    --disp:'Syne',sans-serif;
+  }
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t1);font-family:var(--disp);}
+  #root{height:100%;}
+
+  body::after{
+    content:'';position:fixed;inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none;z-index:9999;opacity:0.6;
+  }
+
+  /* ── SCENE SHELL — scrollable ── */
+  .scene{
+    position:absolute;inset:0;
+    overflow-y:auto;overflow-x:hidden;
+    transition:opacity 0.5s ease,transform 0.5s ease;
+  }
+  .scene::-webkit-scrollbar{width:3px;}
+  .scene::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px;}
+  .scene.hidden{opacity:0;pointer-events:none;transform:translateY(16px);}
+  .scene.visible{opacity:1;pointer-events:all;transform:translateY(0);}
+
+  /* ── NAV ── */
+  .topnav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    padding:20px 40px;
+    display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(to bottom,var(--bg) 60%,transparent);
+    pointer-events:none;
+  }
+  .topnav>*{pointer-events:all;}
+  .logo{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.2em;color:var(--green);text-transform:uppercase;}
+  .logo em{color:var(--t3);font-style:normal;}
+  .scene-dots{display:flex;gap:8px;align-items:center;}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--b2);cursor:pointer;transition:all .3s;border:1px solid transparent;}
+  .dot.active{background:var(--green);box-shadow:0 0 8px var(--green);border-color:var(--green);}
+  .dot:hover{background:var(--t3);}
+
+  .botnav{
+    position:fixed;bottom:0;left:0;right:0;z-index:100;
+    padding:24px 40px;
+    display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(to top,var(--bg) 70%,transparent);
+    pointer-events:none;
+  }
+  .botnav>*{pointer-events:all;}
+  .scene-label{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--t3);text-transform:uppercase;}
+  .nav-btns{display:flex;gap:12px;}
+  .btn{
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    padding:9px 22px;border-radius:2px;cursor:pointer;border:1px solid;
+    transition:all .2s;background:none;
+  }
+  .btn-outline{border-color:var(--b2);color:var(--t2);}
+  .btn-outline:hover{border-color:var(--t3);color:var(--t1);}
+  .btn-green{border-color:var(--green);color:var(--green);background:var(--gdim);}
+  .btn-green:hover{background:var(--green);color:var(--bg);}
+
+  /* ── SCENE CONTENT ── */
+  .scene-inner{
+    min-height:100vh;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:100px 80px 120px;
+    max-width:1200px;margin:0 auto;width:100%;
+  }
+  .scene-inner.scroll-top{justify-content:flex-start;padding-top:100px;}
+  .scene-inner.center{align-items:center;text-align:center;}
+  .scene-inner.wide{max-width:100%;padding:100px 60px 120px;}
+
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:.25em;
+    color:var(--t3);text-transform:uppercase;margin-bottom:20px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow-line{flex:1;max-width:40px;height:1px;background:var(--b2);}
+
+  h1{font-size:clamp(40px,6vw,80px);font-weight:800;line-height:1.0;letter-spacing:-.03em;margin-bottom:28px;}
+  h2{font-size:clamp(28px,4vw,52px);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin-bottom:20px;}
+  h3{font-size:clamp(16px,2vw,22px);font-weight:600;margin-bottom:10px;}
+
+  .lead{font-size:clamp(15px,1.6vw,19px);color:var(--t2);line-height:1.75;max-width:600px;font-weight:400;}
+  .lead strong{color:var(--t1);font-weight:600;}
+
+  .green{color:var(--green);}  .amber{color:var(--amber);}
+  .red{color:var(--red);}      .blue{color:var(--blue);}
+
+  /* ── PROBLEM ── */
+  .problem-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:48px;}
+  .pcard{background:var(--s1);padding:28px 24px;border:1px solid var(--b1);position:relative;overflow:hidden;}
+  .pcard::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  .pcard.red::after{background:var(--red);}
+  .pcard.amber::after{background:var(--amber);}
+  .pcard.blue::after{background:var(--blue);}
+  .pnum{font-family:var(--mono);font-size:52px;font-weight:600;line-height:1;margin-bottom:8px;}
+  .pcard.red .pnum{color:var(--red);}
+  .pcard.amber .pnum{color:var(--amber);}
+  .pcard.blue .pnum{color:var(--blue);}
+  .plabel{font-size:13px;color:var(--t2);line-height:1.5;}
+
+  /* ── ORG ── */
+  .org-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:start;margin-top:12px;}
+  .org-badge{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;background:var(--gdim);border:1px solid var(--glow);border-radius:2px;font-family:var(--mono);font-size:12px;color:var(--green);letter-spacing:.1em;margin-bottom:28px;}
+  .org-pulse{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--glow);}50%{opacity:.7;box-shadow:0 0 0 6px transparent;}}
+  .data-table{background:var(--s1);border:1px solid var(--b1);border-radius:3px;overflow:hidden;}
+  .data-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--b1);font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--t3);}
+  .data-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--b1);font-family:var(--mono);font-size:12px;}
+  .data-row:last-child{border-bottom:none;}
+  .tname{color:var(--blue);}  .tcount{color:var(--t3);}  .tsub{color:var(--t2);font-size:11px;}
+
+  /* ── FLOW ── */
+  .flow-visual{display:flex;align-items:stretch;gap:0;margin-top:40px;overflow-x:auto;padding-bottom:4px;}
+  .flow-node{flex-shrink:0;background:var(--s1);border:1px solid var(--b2);padding:18px 16px;border-radius:3px;text-align:center;min-width:130px;}
+  .flow-icon{font-size:22px;margin-bottom:6px;}
+  .flow-label{font-family:var(--mono);font-size:10px;color:var(--t2);letter-spacing:.04em;line-height:1.4;}
+  .flow-sub{font-size:9px;color:var(--t3);margin-top:4px;font-family:var(--mono);white-space:pre-line;}
+  .flow-arrow{flex-shrink:0;padding:0 6px;color:var(--t3);font-size:16px;display:flex;align-items:center;justify-content:center;}
+
+  /* ── TERMINAL ── */
+  .terminal-box{
+    background:#050a0b;border:1px solid var(--b2);border-radius:3px;
+    padding:20px;font-family:var(--mono);font-size:12px;line-height:1.8;
+    overflow-y:auto;
+  }
+  .terminal-box::-webkit-scrollbar{width:3px;}
+  .terminal-box::-webkit-scrollbar-thumb{background:var(--b2);}
+  .t-prompt{color:var(--green);}  .t-dim{color:var(--t3);}
+  .t-ok{color:var(--green);}      .t-warn{color:var(--amber);}
+  .t-info{color:var(--blue);}     .t-err{color:var(--red);}
+  .term-header{display:flex;align-items:center;gap:8px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--b1);}
+  .term-dot{width:10px;height:10px;border-radius:50%;}
+  .term-title{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.1em;margin-left:auto;}
+
+  .run-btn{
+    width:100%;padding:13px;background:var(--gdim);border:1px solid var(--green);border-radius:2px;
+    color:var(--green);font-family:var(--mono);font-size:13px;letter-spacing:.15em;
+    text-transform:uppercase;cursor:pointer;transition:all .2s;margin-bottom:14px;
+  }
+  .run-btn:hover{background:var(--green);color:var(--bg);}
+  .run-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  .step-item{display:flex;align-items:center;gap:10px;padding:8px 12px;font-family:var(--mono);font-size:11px;color:var(--t3);border-left:2px solid var(--b1);transition:all .4s;}
+  .step-item.active{color:var(--amber);border-left-color:var(--amber);}
+  .step-item.done{color:var(--t2);border-left-color:var(--green);}
+  .step-icon{width:16px;flex-shrink:0;text-align:center;}
+
+  .td{width:4px;height:4px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite;display:inline-block;}
+  .td:nth-child(2){animation-delay:.2s;}  .td:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,80%,100%{opacity:.2;}40%{opacity:1;}}
+
+  /* ── INSIGHTS ── */
+  .insight{background:var(--s1);border:1px solid var(--b1);border-left:3px solid;border-radius:2px;padding:14px 16px;}
+  .insight.crit{border-left-color:var(--red);}
+  .insight.warn{border-left-color:var(--amber);}
+  .insight.opp{border-left-color:var(--green);}
+  .insight.info{border-left-color:var(--blue);}
+  .insight-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .itag{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;}
+  .itag.crit{color:var(--red);}  .itag.warn{color:var(--amber);}
+  .itag.opp{color:var(--green);}  .itag.info{color:var(--blue);}
+  .iconf{font-family:var(--mono);font-size:9px;color:var(--t3);margin-left:auto;}
+  .itext{font-size:13px;color:var(--t1);line-height:1.5;}
+  .iaction{font-family:var(--mono);font-size:10px;color:var(--t3);margin-top:8px;padding-top:6px;border-top:1px solid var(--b1);}
+
+  .lang-toggle{display:flex;background:var(--bg);border:1px solid var(--b1);border-radius:2px;overflow:hidden;}
+  .lbtn{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:5px 14px;cursor:pointer;background:none;border:none;color:var(--t3);transition:all .2s;}
+  .lbtn.active{background:var(--gdim);color:var(--green);}
+
+  /* ── PHONE ── */
+  .phone{background:#0f1923;border-radius:18px;padding:14px;border:1px solid #1a2a35;box-shadow:0 0 40px rgba(0,212,140,.06);width:100%;max-width:290px;}
+  .ph-header{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #162028;margin-bottom:10px;}
+  .ph-avatar{width:36px;height:36px;border-radius:50%;background:var(--gdim);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .ph-name{font-size:13px;font-weight:600;color:#e9edef;}
+  .ph-sub{font-size:11px;color:#527a80;}
+  .bubble{background:#005c4b;border-radius:8px 8px 2px 8px;padding:10px 12px;margin-left:auto;max-width:92%;}
+  .bubble.recv{background:#1a2e38;border-radius:8px 8px 8px 2px;margin-left:0;margin-right:auto;margin-top:8px;}
+  .bubble-text{font-size:11.5px;color:#e9edef;line-height:1.55;white-space:pre-wrap;}
+  .bubble-time{font-size:10px;color:#527a80;text-align:right;margin-top:4px;}
+  .tick{color:#53bdeb;}
+
+  /* ── OFFLINE ── */
+  .tog{width:36px;height:18px;border-radius:9px;background:var(--green);position:relative;cursor:pointer;transition:.3s;flex-shrink:0;}
+  .tog.off{background:var(--red);}
+  .knob{width:14px;height:14px;background:white;border-radius:50%;position:absolute;top:2px;left:20px;transition:.3s;}
+  .tog.off .knob{left:2px;}
+  .queue-item{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--adim);border:1px solid #f0a50025;border-radius:2px;margin-bottom:6px;font-family:var(--mono);font-size:11px;color:var(--amber);}
+  .queue-item.sent{background:var(--gdim);border-color:#00d48c25;color:var(--green);}
+
+  /* ── VM ── */
+  .vm-box{background:#050a0b;border:1px solid var(--b2);border-radius:4px;overflow:hidden;}
+  .vm-titlebar{background:#0d1416;border-bottom:1px solid var(--b2);padding:8px 14px;display:flex;align-items:center;gap:8px;}
+  .vm-dot{width:10px;height:10px;border-radius:50%;}
+  .vm-title{font-family:var(--mono);font-size:10px;color:var(--t3);margin-left:auto;letter-spacing:.1em;}
+  .vm-body{padding:16px 18px;font-family:var(--mono);font-size:11.5px;line-height:1.8;color:var(--t2);}
+
+  /* ── ROI ── */
+  .calc-input{width:100%;background:var(--bg);border:1px solid var(--b2);color:var(--t1);font-family:var(--mono);font-size:14px;padding:10px 12px;border-radius:2px;outline:none;transition:border-color .2s;}
+  .calc-input:focus{border-color:var(--green);}
+  .calc-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:6px;margin-top:14px;display:block;}
+  .roi-big{font-family:var(--mono);font-size:36px;font-weight:600;color:var(--green);margin:4px 0;}
+  .roi-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--t2);padding:5px 0;border-bottom:1px solid var(--b1);}
+
+  /* ── SCALE ── */
+  .scale-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px;}
+  .scale-card{background:var(--s1);border:1px solid var(--b1);padding:20px;border-radius:2px;}
+  .scale-num{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--t3);text-transform:uppercase;margin-bottom:10px;}
+  .scale-title{font-size:16px;font-weight:700;margin-bottom:8px;}
+  .scale-body{font-size:13px;color:var(--t2);line-height:1.6;}
+
+  .partner-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;}
+  .partner-tag{font-family:var(--mono);font-size:11px;padding:5px 12px;border:1px solid var(--b2);border-radius:2px;color:var(--t2);}
+  .partner-tag.tel{border-color:#5bc8f530;color:var(--blue);background:var(--bdim);}
+  .partner-tag.bank{border-color:#00d48c30;color:var(--green);background:var(--gdim);}
+  .partner-tag.sw{border-color:#f0a50030;color:var(--amber);background:var(--adim);}
+
+  /* ── PROOF GRID ── */
+  .proof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px;}
+  .proof-card{background:var(--s1);border:1px solid var(--b1);padding:22px;border-radius:2px;}
+  .proof-tag{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;padding:3px 8px;border-radius:1px;margin-bottom:14px;display:inline-block;}
+  .proof-tag.ngo{background:var(--bdim);color:var(--blue);border:1px solid #5bc8f520;}
+  .proof-tag.pharma{background:var(--adim);color:var(--amber);border:1px solid #f0a50020;}
+  .proof-tag.mfi{background:var(--rdim);color:var(--red);border:1px solid #f0555520;}
+  .proof-insight{margin-top:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--b1);border-radius:2px;font-family:var(--mono);font-size:11px;color:var(--t2);line-height:1.5;}
+
+  /* ── END ── */
+  .end-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;max-width:580px;margin-bottom:40px;}
+  .end-stat{background:var(--s1);border:1px solid var(--b1);padding:20px 24px;}
+  .end-num{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--green);margin-bottom:4px;}
+  .end-label{font-size:12px;color:var(--t2);}
+
+  .sms-box{background:#1a1a1a;border-radius:14px;padding:12px;border:1px solid #2a2a2a;max-width:280px;margin-top:10px;}
+  .sms-bubble{background:#0b57d0;border-radius:14px 14px 3px 14px;padding:10px 13px;font-size:12px;color:white;line-height:1.5;white-space:pre-wrap;}
+
+  @media(max-width:800px){
+    .problem-cards,.org-layout,.proof-grid,.scale-grid,.end-grid{grid-template-columns:1fr;}
+    .scene-inner,.scene-inner.wide{padding:90px 24px 110px;}
+    .flow-visual{flex-direction:column;align-items:flex-start;}
+  }
 </style>
 </head>
 <body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
 
-<!-- TOPBAR -->
-<div class="topbar">
-  <div class="topbar-left">
-    <div class="logo">DataMartics<span>/</span>Edge</div>
-    <div class="separator"></div>
-    <div class="org-badge" id="orgLabel">JamboAid NGO — Nairobi, Kenya</div>
-  </div>
-  <div class="topbar-right">
-    <div style="font-family:var(--mono);font-size:10px;color:var(--text3);">LLM: <span style="color:var(--text2)">llama3.2:3b</span></div>
-    <div style="font-family:var(--mono);font-size:10px;color:var(--text3);">DB: <span style="color:var(--green)">MySQL ✓</span></div>
-    <div class="status-pill online" id="networkStatus">
-      <div class="status-dot pulse"></div>
-      <span id="networkLabel">ONLINE</span>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+
+const INSIGHTS_EN = [
+  { type:'crit', icon:'🚨', tag:'Critical — Budget', conf:'94%',
+    text:'Borehole #12 (Turkana) is 15.4% over budget. KES 2.1M spent vs KES 1.82M allocated. Okoye Drilling Ltd has 2 duplicate invoices flagged.',
+    action:'→ Freeze expenditure. Audit Okoye invoices this week.' },
+  { type:'crit', icon:'🏥', tag:'Critical — Supply', conf:'91%',
+    text:'Garissa has only a 14-day supply of malaria kits. Kisumu has a 90-day surplus at comparable population. Emergency reallocation needed.',
+    action:'→ Reallocate 40% Kisumu surplus to Garissa within 48 hours.' },
+  { type:'warn', icon:'⚠️', tag:'Warning — Donor Risk', conf:'97%',
+    text:'52% of Q1 funding from a single donor (USAID, KES 12.4M). Exceeds the 40% concentration threshold. Withdrawal would impact Garissa/Turkana within 6 weeks.',
+    action:'→ Begin outreach to EU Development Fund and AfDB.' },
+  { type:'warn', icon:'👥', tag:'Warning — Staff', conf:'89%',
+    text:'Turkana: 6 of 9 field staff unassigned (34% utilisation). Kisumu at 87% capacity with 2 projects delayed. Redeploy Achieng, Muthoni + 2 others.',
+    action:'→ Redeploy 3–4 Turkana staff to Kisumu Water Project immediately.' },
+  { type:'info', icon:'📋', tag:'Compliance Risk', conf:'99%',
+    text:'Water Access Program has 7 overdue field reports. Oldest: 23 days late. USAID covenant breach may trigger hold on KES 3.2M tranche.',
+    action:'→ Assign clerk to complete submissions within 72 hours.' },
+];
+
+const INSIGHTS_SW = [
+  { type:'crit', icon:'🚨', tag:'Muhimu — Bajeti', conf:'94%',
+    text:'Kisima #12 (Turkana) inapita bajeti kwa 15.4%. KES 2.1M imetumika dhidi ya mgawo wa KES 1.82M. Ankara 2 za Okoye Drilling zimewekwa alama.',
+    action:'→ Simamisha matumizi. Kagua ankara za Okoye wiki hii.' },
+  { type:'crit', icon:'🏥', tag:'Muhimu — Dawa', conf:'91%',
+    text:'Garissa ina dawa za malaria za siku 14 tu. Kisumu ina ziada ya siku 90 kwa idadi sawa ya watu. Usambazaji wa dharura unahitajika.',
+    action:'→ Hamisha 40% ya ziada ya Kisumu kwenda Garissa ndani ya masaa 48.' },
+  { type:'warn', icon:'⚠️', tag:'Onyo — Hatari ya Mfadhili', conf:'97%',
+    text:'52% ya ufadhili wa Q1 inatoka kwa mfadhili mmoja (USAID, KES 12.4M). Inazidi kiwango cha 40%. Uondoaji utaathiri Garissa/Turkana ndani ya wiki 6.',
+    action:'→ Anza mawasiliano na EU Development Fund na AfDB.' },
+  { type:'warn', icon:'👥', tag:'Onyo — Wafanyakazi', conf:'89%',
+    text:'Turkana: Watumishi 6/9 hawafanyi kazi (matumizi 34%). Kisumu iko 87% na miradi 2 imechelewa. Hamisha Achieng, Muthoni na wengine 2.',
+    action:'→ Hamisha watumishi 3-4 wa Turkana kwenda Mradi wa Maji wa Kisumu.' },
+  { type:'info', icon:'📋', tag:'Hatari ya Uzingatiaji', conf:'99%',
+    text:'Programu ya Maji ina ripoti 7 zilizochelewa. Iliyozeeka zaidi: siku 23. Ukiukwaji wa agano la USAID unaweza kusimamisha malipo ya KES 3.2M.',
+    action:'→ Weka mwandishi kukamilisha mawasilisho ndani ya masaa 72.' },
+];
+
+const WA_EN = `🔴 *CRITICAL — JamboAid Daily Brief*
+
+⚡ Borehole #12 budget +15.4% over.
+   Duplicate invoices flagged (Okoye Drilling).
+
+🏥 Garissa malaria kits: 14 days left.
+   Kisumu has 90-day surplus. Act now.
+
+⚠️ 52% funding from USAID alone. Risk exceeded.
+
+📋 7 field reports overdue. KES 3.2M hold risk.
+
+— DataMartics Edge AI · 06:14 AM`;
+
+const WA_SW = `🔴 *MUHIMU — Ripoti ya Kila Siku ya JamboAid*
+
+⚡ Kisima #12 imepita bajeti kwa 15.4%.
+   Ankara za nakala zimegunduliwa (Okoye).
+
+🏥 Dawa za malaria Garissa: siku 14 tu.
+   Kisumu ina ziada ya siku 90. Haraka!
+
+⚠️ 52% ya fedha ni USAID peke yake. Hatari.
+
+📋 Ripoti 7 zimechelewa. KES 3.2M hatarini.
+
+— DataMartics Edge AI · 06:14 AM`;
+
+const SMS_MSG = `DATAMARTICS [JamboAid]: Borehole#12 +15.4% over budget. Duplicate invoices. Garissa malaria kits 14 days. 7 reports overdue, KES3.2M USAID hold risk. Reply HELP.`;
+
+const TERMINAL_LINES = [
+  { delay:0,    cls:'t-prompt', text:'$ datamartics-agent --org=jamboaid --run-now' },
+  { delay:300,  cls:'t-dim',    text:'DataMartics Edge AI v1.0.0 — linux/amd64' },
+  { delay:500,  cls:'t-ok',     text:'✓ MySQL connected (read-only) · 41,209 rows' },
+  { delay:700,  cls:'t-ok',     text:'✓ Ollama API healthy · llama3.2:3b loaded (2.0GB)' },
+  { delay:900,  cls:'t-ok',     text:"✓ Africa's Talking SDK ready" },
+  { delay:1100, cls:'t-ok',     text:'✓ AES-256-GCM encryption initialised' },
+  { delay:1400, cls:'t-dim',    text:'' },
+  { delay:1500, cls:'t-info',   text:'[06:14:01] Extracting 30-day data window...' },
+  { delay:1700, cls:'t-dim',    text:'  SELECT * FROM donor_contributions WHERE date > NOW() - INTERVAL 30 DAY' },
+  { delay:1900, cls:'t-dim',    text:'  SELECT * FROM borehole_projects WHERE status="active"' },
+  { delay:2100, cls:'t-dim',    text:'  SELECT * FROM field_staff_deployment WHERE region IN (...)' },
+  { delay:2300, cls:'t-dim',    text:'  SELECT * FROM medical_supply_movements ...' },
+  { delay:2600, cls:'t-dim',    text:'' },
+  { delay:2700, cls:'t-info',   text:'[06:14:03] POST localhost:11434/api/generate' },
+  { delay:2900, cls:'t-dim',    text:'  model: llama3.2:3b · stream: false' },
+  { delay:3100, cls:'t-dim',    text:'  prompt: "Analyse JamboAid NGO operations data..."' },
+  { delay:3300, cls:'t-warn',   text:'  [LLM inference running locally · no cloud · ~3s]' },
+  { delay:6400, cls:'t-ok',     text:'  200 OK · 3.1s · 847 tokens' },
+  { delay:6600, cls:'t-dim',    text:'' },
+  { delay:6700, cls:'t-info',   text:'[06:14:07] Parsing insights...' },
+  { delay:6900, cls:'t-ok',     text:'  5 insights extracted (2 critical, 2 warning, 1 info)' },
+  { delay:7100, cls:'t-info',   text:'[06:14:07] Translating to Swahili (prompt layer)...' },
+  { delay:7400, cls:'t-ok',     text:'  EN + SW versions ready' },
+  { delay:7600, cls:'t-info',   text:'[06:14:08] Encrypting reports (AES-256-GCM)...' },
+  { delay:7800, cls:'t-ok',     text:'  2 messages encrypted' },
+  { delay:8000, cls:'t-info',   text:"[06:14:08] Dispatching via Africa's Talking..." },
+  { delay:8200, cls:'t-dim',    text:'  POST api.africastalking.com/v1/whatsapp' },
+  { delay:8700, cls:'t-ok',     text:'  ✓ Wanjiru Kamau (Finance Dir) — delivered' },
+  { delay:9000, cls:'t-ok',     text:'  ✓ Omondi Otieno (Field Coord, SW) — delivered' },
+  { delay:9300, cls:'t-dim',    text:'' },
+  { delay:9400, cls:'t-info',   text:'[06:14:09] Appending audit log...' },
+  { delay:9600, cls:'t-ok',     text:'  hash: a4f3c2e1d8b9... · chain intact' },
+  { delay:9800, cls:'t-dim',    text:'' },
+  { delay:10000,cls:'t-ok',     text:'✓ Done. Next run in 60 minutes.' },
+];
+
+const STEPS = [
+  'Connect to MySQL database',
+  'Run read-only SELECT queries',
+  'Format data for Llama 3.2 context',
+  'POST → Ollama API (local, port 11434)',
+  'LLM inference running...',
+  'Parse 5 insights from output',
+  'Translate to Swahili',
+  'Encrypt with AES-256-GCM',
+  "Send via Africa's Talking",
+  'Write tamper-proof audit log',
+];
+
+// ── SMALL SHARED COMPONENTS ──────────────────────────────────────────────────
+
+function InsightCard({idx, sw}) {
+  const d = sw ? INSIGHTS_SW[idx] : INSIGHTS_EN[idx];
+  return (
+    <div className={`insight ${d.type}`}>
+      <div className="insight-top">
+        <span>{d.icon}</span>
+        <span className={`itag ${d.type}`}>{d.tag}</span>
+        <span className="iconf">conf: {d.conf}</span>
+      </div>
+      <div className="itext">{d.text}</div>
+      <div className="iaction">{d.action}</div>
     </div>
-  </div>
-</div>
+  );
+}
 
-<!-- NAV TABS -->
-<div class="nav-tabs">
-  <button class="nav-tab active" onclick="showPanel('dashboard')">01 Dashboard</button>
-  <button class="nav-tab" onclick="showPanel('analysis')">02 Live Analysis</button>
-  <button class="nav-tab" onclick="showPanel('insights')">03 AI Insights</button>
-  <button class="nav-tab" onclick="showPanel('messages')">04 Messages</button>
-  <button class="nav-tab" onclick="showPanel('offline')">05 Offline Mode</button>
-  <button class="nav-tab" onclick="showPanel('architecture')">06 Architecture</button>
-  <button class="nav-tab" onclick="showPanel('pharmacy')">07 Pharmacy Mode</button>
-  <button class="nav-tab" onclick="showPanel('roi')">08 ROI Calculator</button>
-</div>
+function Card({children, style}) {
+  return <div style={{background:'var(--s1)',border:'1px solid var(--b1)',borderRadius:2,padding:'16px 18px',...style}}>{children}</div>;
+}
 
-<div class="main">
-
-<!-- ============================================================ -->
-<!-- PANEL 1: DASHBOARD -->
-<!-- ============================================================ -->
-<div class="panel active" id="panel-dashboard">
-
-  <div class="grid-4" style="margin-bottom:16px;">
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Active Projects</div>
-        <div class="card-badge badge-green">Live</div>
-      </div>
-      <div class="stat-value">23</div>
-      <div class="stat-label">Across 3 programs</div>
-      <div class="stat-sub">▲ 2 added this quarter</div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Budget Variance</div>
-        <div class="card-badge badge-amber">Watch</div>
-      </div>
-      <div class="stat-value" style="color:var(--amber)">+8.4%</div>
-      <div class="stat-label">Above planned spend</div>
-      <div class="stat-sub">Borehole #12 flagged</div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Donor Concentration</div>
-        <div class="card-badge badge-red">Risk</div>
-      </div>
-      <div class="stat-value" style="color:var(--red)">52%</div>
-      <div class="stat-label">From single donor</div>
-      <div class="stat-sub">USAID Q1 dependency</div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Last AI Analysis</div>
-        <div class="card-badge badge-green">✓ Done</div>
-      </div>
-      <div class="stat-value">6:14</div>
-      <div class="stat-label">AM today</div>
-      <div class="stat-sub">Next run in 43 min</div>
-    </div>
-  </div>
-
-  <div class="grid-2" style="margin-bottom:16px;">
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Database Connection</div>
-        <div class="card-badge badge-green">Read-Only</div>
-      </div>
-      <div class="db-item">
-        <span class="db-table">donor_contributions</span>
-        <span class="db-count">4,821 rows</span>
-      </div>
-      <div class="db-item">
-        <span class="db-table">project_disbursements</span>
-        <span class="db-count">12,394 rows</span>
-      </div>
-      <div class="db-item">
-        <span class="db-table">borehole_projects</span>
-        <span class="db-count">47 rows</span>
-      </div>
-      <div class="db-item">
-        <span class="db-table">medical_supply_movements</span>
-        <span class="db-count">8,203 rows</span>
-      </div>
-      <div class="db-item">
-        <span class="db-table">field_staff_deployment</span>
-        <span class="db-count">1,106 rows</span>
-      </div>
-      <div class="db-item">
-        <span class="db-table">partner_contracts</span>
-        <span class="db-count">89 rows</span>
-      </div>
-      <div class="db-item" style="border:none">
-        <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">Total records</span>
-        <span style="font-family:var(--mono);font-size:10px;color:var(--green)">41,209</span>
+// ── SCENE 0: INTRO ───────────────────────────────────────────────────────────
+function Scene0() {
+  return (
+    <div className="scene-inner">
+      <div className="eyebrow"><div className="eyebrow-line"/><span>DataMartics — Edge AI Platform</span><div className="eyebrow-line"/></div>
+      <h1>Intelligence<br/><span className="green">for African</span><br/>organisations.</h1>
+      <p className="lead" style={{marginTop:8}}>
+        AI that runs on your server. Sends insights to your phone.<br/>
+        <strong>Never touches the cloud.</strong>
+      </p>
+      <div style={{marginTop:48,display:'flex',gap:20,flexWrap:'wrap',fontFamily:'var(--mono)',fontSize:11,letterSpacing:'.12em',color:'var(--t3)',textTransform:'uppercase'}}>
+        <span>▸ Offline-first</span>
+        <span>▸ WhatsApp &amp; SMS</span>
+        <span>▸ English &amp; Swahili</span>
+        <span>▸ Zero cloud</span>
+        <span>▸ KES 25K one-time</span>
       </div>
     </div>
+  );
+}
 
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">System Activity Log</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-time">06:14</div>
-        <div class="activity-dot" style="background:var(--green)"></div>
-        <div class="activity-text"><strong>Analysis complete</strong> — 5 insights generated, 2 critical</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-time">06:14</div>
-        <div class="activity-dot" style="background:var(--blue)"></div>
-        <div class="activity-text">WhatsApp report delivered to <strong>Wanjiru Kamau</strong> (Finance Director)</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-time">06:15</div>
-        <div class="activity-dot" style="background:var(--blue)"></div>
-        <div class="activity-text">WhatsApp report delivered to <strong>Omondi Otieno</strong> (Field Coordinator)</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-time">05:30</div>
-        <div class="activity-dot" style="background:var(--text3)"></div>
-        <div class="activity-text">Database sync — <strong>347 new rows</strong> extracted</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-time">Yesterday</div>
-        <div class="activity-dot" style="background:var(--amber)"></div>
-        <div class="activity-text">Offline period: <strong>2h 14min</strong> — 3 reports queued, delivered on restore</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-time">Yesterday</div>
-        <div class="activity-dot" style="background:var(--text3)"></div>
-        <div class="activity-text">Audit log hash chain verified — <strong>No tampering detected</strong></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid-3">
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Program Budget Health</div>
-      </div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Water Infrastructure</div>
-      <div class="progress-bar"><div class="progress-fill amber" style="width:73%"></div></div>
-      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:12px;margin-top:4px;">KES 2.1M / 2.9M spent</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Medical Aid Logistics</div>
-      <div class="progress-bar"><div class="progress-fill" style="width:41%"></div></div>
-      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:12px;margin-top:4px;">KES 820K / 2.0M spent</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Food Distribution</div>
-      <div class="progress-bar"><div class="progress-fill red" style="width:91%"></div></div>
-      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:4px;">KES 1.82M / 2.0M spent</div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Field Staff Utilization</div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div style="text-align:center;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:2px;">
-          <div style="font-family:var(--mono);font-size:20px;color:var(--green)">87%</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:4px;">Kisumu</div>
+// ── SCENE 1: PROBLEM ─────────────────────────────────────────────────────────
+function Scene1() {
+  return (
+    <div className="scene-inner">
+      <div className="eyebrow"><div className="eyebrow-line"/><span>The Problem</span></div>
+      <h2>African businesses are<br/><span className="red">flying blind.</span></h2>
+      <p className="lead">They have the data. They don't have the tools — because every existing AI solution requires <strong>constant internet, cloud subscriptions, and technical staff</strong> they don't have.</p>
+      <div className="problem-cards">
+        <div className="pcard red">
+          <div className="pnum">70%</div>
+          <div className="plabel">of African SMEs experience daily internet outages. Cloud AI requires constant connectivity to function.</div>
         </div>
-        <div style="text-align:center;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:2px;">
-          <div style="font-family:var(--mono);font-size:20px;color:var(--amber)">61%</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:4px;">Garissa</div>
+        <div className="pcard amber">
+          <div className="pnum">KES 50K</div>
+          <div className="plabel">per month for cloud AI solutions. Average SME monthly profit: KES 50–200K total.</div>
         </div>
-        <div style="text-align:center;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:2px;">
-          <div style="font-family:var(--mono);font-size:20px;color:var(--red)">34%</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:4px;">Turkana</div>
-        </div>
-        <div style="text-align:center;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:2px;">
-          <div style="font-family:var(--mono);font-size:20px;color:var(--green)">79%</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:4px;">Kwale</div>
-        </div>
-      </div>
-      <div style="font-family:var(--mono);font-size:10px;color:var(--amber);margin-top:10px;">⚠ Turkana underutilization flagged</div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Encryption & Security</div>
-        <div class="card-badge badge-green">Compliant</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-dot" style="background:var(--green)"></div>
-        <div class="activity-text" style="font-size:11px;"><strong>AES-256-GCM</strong> messages encrypted</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-dot" style="background:var(--green)"></div>
-        <div class="activity-text" style="font-size:11px;"><strong>Read-only</strong> DB access enforced</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-dot" style="background:var(--green)"></div>
-        <div class="activity-text" style="font-size:11px;"><strong>Hash chain</strong> audit log intact</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-dot" style="background:var(--green)"></div>
-        <div class="activity-text" style="font-size:11px;"><strong>Zero data</strong> leaves premises</div>
-      </div>
-      <div class="activity-item" style="border:none">
-        <div class="activity-dot" style="background:var(--green)"></div>
-        <div class="activity-text" style="font-size:11px;"><strong>Kenya DPA</strong> compliant</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ============================================================ -->
-<!-- PANEL 2: LIVE ANALYSIS -->
-<!-- ============================================================ -->
-<div class="panel" id="panel-analysis">
-  <div class="grid-2" style="gap:16px;">
-    <div>
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-header">
-          <div class="card-title">Agent Execution — Go Runtime</div>
-          <button class="btn btn-green" onclick="runAnalysis()">▶ Run Analysis</button>
-        </div>
-        <div id="analysisSteps">
-          <div class="analysis-step" id="step1"><span class="step-icon">—</span> Connecting to MySQL (localhost:3306/jamboaid_db)...</div>
-          <div class="analysis-step" id="step2"><span class="step-icon">—</span> Executing read-only SELECT queries...</div>
-          <div class="analysis-step" id="step3"><span class="step-icon">—</span> Extracting last 30-day window (41,209 rows scanned)...</div>
-          <div class="analysis-step" id="step4"><span class="step-icon">—</span> Formatting data for Llama 3.2 context window...</div>
-          <div class="analysis-step" id="step5"><span class="step-icon">—</span> Calling Ollama API → POST localhost:11434/api/generate</div>
-          <div class="analysis-step" id="step6"><span class="step-icon">—</span> LLM inference running locally (no cloud)...</div>
-          <div class="analysis-step" id="step7"><span class="step-icon">—</span> Parsing AI output, extracting structured insights...</div>
-          <div class="analysis-step" id="step8"><span class="step-icon">—</span> Translating insights to Swahili (prompt layer)...</div>
-          <div class="analysis-step" id="step9"><span class="step-icon">—</span> Encrypting reports with AES-256-GCM...</div>
-          <div class="analysis-step" id="step10"><span class="step-icon">—</span> Dispatching via Africa's Talking API...</div>
-          <div class="analysis-step" id="step11"><span class="step-icon">—</span> Appending to audit log with SHA-256 hash chain...</div>
-        </div>
-        <div id="analysisDone" style="display:none;margin-top:12px;padding:10px;background:var(--green-dim);border:1px solid var(--green);border-radius:2px;">
-          <div style="font-family:var(--mono);font-size:11px;color:var(--green)">✓ Analysis complete — 5 insights generated in 4.2s — Reports delivered</div>
-        </div>
-      </div>
-
-      <div class="terminal">
-        <div class="term-line"><span class="term-prompt">$</span><span class="term-cmd"> datamartics-agent --org=jamboaid --interval=60m</span></div>
-        <div class="term-output">DataMartics Edge AI v1.0.0 — Offline-First Agent</div>
-        <div class="term-output">Build: go1.21.5 linux/amd64</div>
-        <div class="term-output">Loading config: /etc/datamartics/config.yaml</div>
-        <div class="term-success">✓ MySQL connected (read-only) — 41,209 rows available</div>
-        <div class="term-success">✓ Ollama API healthy — llama3.2:3b loaded (2.0GB RAM)</div>
-        <div class="term-success">✓ Africa's Talking SDK initialized</div>
-        <div class="term-success">✓ AES-256-GCM encryption ready</div>
-        <div class="term-output term-dim">[06:14:03] Starting analysis cycle...</div>
-        <div class="term-output term-dim">[06:14:03] SQL: SELECT * FROM donor_contributions WHERE date > NOW() - INTERVAL 30 DAY</div>
-        <div class="term-output term-dim">[06:14:04] SQL: SELECT * FROM borehole_projects WHERE status = 'active'</div>
-        <div class="term-output term-dim">[06:14:04] SQL: SELECT * FROM field_staff_deployment WHERE region IN ('Turkana','Garissa','Kisumu','Kwale')</div>
-        <div class="term-output term-dim">[06:14:05] POST localhost:11434/api/generate → 200 OK (3.1s inference)</div>
-        <div class="term-success">[06:14:08] 5 insights extracted</div>
-        <div class="term-success">[06:14:08] Reports encrypted + dispatched (EN + SW)</div>
-        <div class="term-success">[06:14:09] Audit log updated — hash: a4f3c2e1...</div>
-      </div>
-    </div>
-
-    <div>
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-header">
-          <div class="card-title">Ollama API Request (Live)</div>
-          <div class="card-badge badge-blue">localhost:11434</div>
-        </div>
-        <div class="terminal" style="font-size:10px;line-height:1.6;">
-          <div style="color:var(--text3)">POST http://localhost:11434/api/generate</div>
-          <div style="color:var(--text3)">Content-Type: application/json</div>
-          <div style="margin-top:8px;color:var(--text2)">{</div>
-          <div style="color:var(--blue);padding-left:16px;">"model": "llama3.2:3b",</div>
-          <div style="color:var(--blue);padding-left:16px;">"prompt": "You are an NGO operations analyst. Analyze this data from JamboAid and identify: 1) budget anomalies 2) donor concentration risks 3) field staff inefficiencies 4) supply distribution imbalances 5) compliance risks. Be concise, actionable, in plain language.\n\n[DATA WINDOW: 2024-01 to 2025-06]\nDonor contributions: 4,821 records\nTop donor: USAID — KES 12.4M (52% of total)\nBorehole #12: KES 2.1M spent vs KES 1.82M budget (15.4% over)\nTurkana field staff deployed: 3/9 active\nMedical supplies: Kisumu received 2.1x allocation vs Garissa same population...\nLate reporting logs: Water Access Program — 7 submissions overdue",</div>
-          <div style="color:var(--blue);padding-left:16px;">"stream": false</div>
-          <div style="color:var(--text2)">}</div>
-          <div style="margin-top:12px;color:var(--text3)">← 200 OK | inference: 3.1s | tokens: 847</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Raw LLM Output (Pre-Format)</div>
-          <div id="llmTyping" style="display:none;"><div class="ai-thinking"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div></div>
-        </div>
-        <div style="font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.7;" id="llmOutput">
-          <div style="color:var(--text3);font-style:italic;">Click "Run Analysis" to see live LLM output...</div>
+        <div className="pcard blue">
+          <div className="pnum">90%</div>
+          <div className="plabel">of African SMEs have no IT staff. Existing solutions require expertise they don't have.</div>
         </div>
       </div>
     </div>
-  </div>
-</div>
+  );
+}
 
-<!-- ============================================================ -->
-<!-- PANEL 3: AI INSIGHTS -->
-<!-- ============================================================ -->
-<div class="panel" id="panel-insights">
-  <div class="section-header">
-    <div class="section-title">JamboAid NGO — AI Generated Insights — 06:14 AM Today</div>
-    <div class="flex items-center gap-16" style="gap:12px;">
-      <div class="lang-toggle">
-        <button class="lang-btn active" onclick="setLang('en', this)">EN</button>
-        <button class="lang-btn" onclick="setLang('sw', this)">SW</button>
-      </div>
-      <div class="card-badge badge-blue">5 Insights</div>
-    </div>
-  </div>
-
-  <div class="insight-card critical">
-    <div class="insight-header">
-      <span class="insight-icon">🚨</span>
-      <span class="insight-type critical">Critical — Budget Overrun</span>
-      <span class="insight-meta">borehole_projects | conf: 94%</span>
-    </div>
-    <div class="insight-text-en">Borehole Project #12 (Turkana County) expenditure is trending 15.4% above budget. KES 2.1M spent against KES 1.82M allocation with 3 months remaining. Contractor invoices from Okoye Drilling Ltd require immediate review — 2 invoices flagged as duplicate entries.</div>
-    <div class="insight-text-sw">Mradi wa kisima #12 (Kaunti ya Turkana) unatumia pesa 15.4% zaidi ya bajeti. KES 2.1M imetumika dhidi ya mgawo wa KES 1.82M na miezi 3 iliyobaki. Ankara za mkandarasi kutoka Okoye Drilling Ltd zinahitaji ukaguzi wa haraka — ankara 2 zimewekwa alama kama maingizo mara mbili.</div>
-    <div class="insight-action">→ Recommended action: Freeze non-essential Borehole #12 expenditure. Schedule contractor invoice audit this week.</div>
-  </div>
-
-  <div class="insight-card warning">
-    <div class="insight-header">
-      <span class="insight-icon">⚠️</span>
-      <span class="insight-type warning">Warning — Donor Risk</span>
-      <span class="insight-meta">donor_contributions | conf: 97%</span>
-    </div>
-    <div class="insight-text-en">52% of this quarter's funding originates from a single donor (USAID, KES 12.4M). This concentration exceeds the 40% risk threshold. If this funding were delayed or withdrawn, operations in Garissa and Turkana would be impacted within 6 weeks based on current burn rate.</div>
-    <div class="insight-text-sw">Asilimia 52% ya ufadhili wa robo hii inatoka kwa mfadhili mmoja (USAID, KES 12.4M). Mkusanyiko huu unazidi kiwango cha hatari cha 40%. Ikiwa ufadhili huu utachelewa au kuondolewa, shughuli za Garissa na Turkana zitaathiriwa ndani ya wiki 6 kulingana na kasi ya matumizi ya sasa.</div>
-    <div class="insight-action">→ Recommended action: Initiate outreach to 3 alternative donors. Prioritize EU Development Fund and African Development Bank applications.</div>
-  </div>
-
-  <div class="insight-card warning">
-    <div class="insight-header">
-      <span class="insight-icon">👥</span>
-      <span class="insight-type warning">Warning — Staff Inefficiency</span>
-      <span class="insight-meta">field_staff_deployment | conf: 89%</span>
-    </div>
-    <div class="insight-text-en">Turkana region has 6 of 9 field staff currently unassigned (34% utilization) while Kisumu is at 87% capacity with 2 projects delayed due to staffing shortfalls. Cross-regional reassignment opportunity identified — potential to redeploy Achieng, Muthoni, and 2 others to Kisumu immediately.</div>
-    <div class="insight-text-sw">Mkoa wa Turkana una watumishi wa shamba 6 kati ya 9 ambao hawajapewa kazi (matumizi ya 34%) wakati Kisumu iko kwenye uwezo wa 87% na miradi 2 iliyochelewa kwa sababu ya upungufu wa wafanyakazi. Fursa ya kuhamia kati ya mikoa imegunduliwa — uwezekano wa kuhamisha Achieng, Muthoni, na wengine 2 kwenda Kisumu mara moja.</div>
-    <div class="insight-action">→ Recommended action: Redeploy 3-4 Turkana staff to Kisumu Water Project. Update deployment records in system.</div>
-  </div>
-
-  <div class="insight-card critical">
-    <div class="insight-header">
-      <span class="insight-icon">🏥</span>
-      <span class="insight-type critical">Critical — Supply Imbalance</span>
-      <span class="insight-meta">medical_supply_movements | conf: 91%</span>
-    </div>
-    <div class="insight-text-en">Medical supply distribution is significantly imbalanced. Kisumu received 2.1x the allocation relative to Garissa despite comparable population sizes (47K vs 51K). Oral rehydration salts and malaria treatment kits are critically low in Garissa (14-day supply remaining) while Kisumu shows 90-day surplus.</div>
-    <div class="insight-text-sw">Usambazaji wa vifaa vya matibabu hauzingatiwi sawasawa. Kisumu ilipokea mara 2.1 ya mgawo ikilinganishwa na Garissa licha ya idadi sawa ya watu (47K dhidi ya 51K). Chumvi za rehydration ya mdomo na vifaa vya matibabu ya malaria viko chini sana Garissa (siku 14 ya usambazaji zilizobaki) wakati Kisumu inaonyesha ziada ya siku 90.</div>
-    <div class="insight-action">→ Recommended action: Emergency reallocation of 40% Kisumu surplus to Garissa. Initiate logistics coordination within 48 hours.</div>
-  </div>
-
-  <div class="insight-card opportunity">
-    <div class="insight-header">
-      <span class="insight-icon">📋</span>
-      <span class="insight-type opportunity">Compliance Risk</span>
-      <span class="insight-meta">regulatory_docs | conf: 99%</span>
-    </div>
-    <div class="insight-text-en">Water Access Program has 7 overdue field reporting submissions. Oldest is 23 days overdue. This triggers a compliance risk under the donor reporting covenant with USAID. Failure to submit within 7 days may result in disbursement hold on the next tranche (KES 3.2M).</div>
-    <div class="insight-text-sw">Programu ya Ufikiaji wa Maji ina mawasilisho 7 ya ripoti ya shamba yaliyochelewa. Iliyozeeka zaidi imechelewa kwa siku 23. Hii inazindua hatari ya uzingatiaji chini ya agano la kuripoti la wahisani na USAID. Kushindwa kuwasilisha ndani ya siku 7 kunaweza kusababisha kushikiliwa kwa malipo kwenye awamu inayofuata (KES 3.2M).</div>
-    <div class="insight-action">→ Recommended action: Escalate immediately to Programme Manager Kamau. Assign data entry clerk to complete submissions within 72 hours.</div>
-  </div>
-</div>
-
-<!-- ============================================================ -->
-<!-- PANEL 4: MESSAGES -->
-<!-- ============================================================ -->
-<div class="panel" id="panel-messages">
-  <div class="grid-2" style="gap:24px;align-items:start;">
-    <div>
-      <div class="section-header">
-        <div class="section-title">WhatsApp Delivery — Primary Channel</div>
-        <div class="card-badge badge-green">Delivered ✓</div>
-      </div>
-
-      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+// ── SCENE 2: JAMBOAID ────────────────────────────────────────────────────────
+function Scene2() {
+  return (
+    <div className="scene-inner scroll-top">
+      <div className="eyebrow"><div className="eyebrow-line"/><span>The Demo Subject</span></div>
+      <h2>Meet <span className="green">JamboAid.</span></h2>
+      <div className="org-layout">
         <div>
-          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:10px;letter-spacing:0.1em;">TO: Wanjiru Kamau (Finance Director)</div>
-          <div class="phone-shell">
-            <div class="phone-header">
-              <div class="phone-avatar">🏢</div>
-              <div>
-                <div class="phone-name">DataMartics · JamboAid</div>
-                <div class="phone-sub">today at 6:14 AM</div>
-              </div>
+          <div className="org-badge"><div className="org-pulse"/><span>Nairobi, Kenya · Live System</span></div>
+          <p className="lead" style={{marginBottom:20}}>
+            A Nairobi-based NGO operating food distribution, medical aid, and water infrastructure across <strong>4 Kenyan regions</strong>.
+          </p>
+          <p className="lead" style={{marginBottom:20}}>
+            We chose JamboAid because NGO data is <span className="green">maximally complex</span> — donor flows, grant covenants, field staff, logistics, compliance deadlines, multi-region supply chains.
+          </p>
+          <p className="lead">
+            If DataMartics works here, it works <strong>everywhere</strong> — pharmacies, hardware stores, SACCOs, supermarkets, MFIs.
+          </p>
+          <div style={{marginTop:20,padding:'12px 16px',background:'var(--bg)',border:'1px solid var(--b1)',borderRadius:2,fontFamily:'var(--mono)',fontSize:11,color:'var(--t3)',lineHeight:1.8}}>
+            18 months of operational data · 41,209 records<br/>
+            MySQL database · Ubuntu Server · No IT staff<br/>
+            Running on an 8GB RAM on-premise server
+          </div>
+        </div>
+        <div className="data-table">
+          <div className="data-header"><span>MySQL · jamboaid_db</span><span style={{color:'var(--green)'}}>READ-ONLY ✓</span></div>
+          {[
+            ['donor_contributions','4,821','Donor, amount, date, source'],
+            ['project_disbursements','12,394','Grant allocation trails'],
+            ['borehole_projects','47','Construction + maintenance logs'],
+            ['medical_supply_movements','8,203','Distribution per region'],
+            ['field_staff_deployment','1,106','Utilisation per region'],
+            ['partner_contracts','89','Contractor compliance'],
+            ['regulatory_events','649','Compliance + reporting'],
+          ].map(([name,count,desc]) => (
+            <div className="data-row" key={name}>
+              <div><div className="tname">{name}</div><div className="tsub">{desc}</div></div>
+              <div className="tcount">{count}</div>
             </div>
-            <div class="message-bubble">
-              <div class="message-text">🔴 *CRITICAL — Budget Alert*
-Borehole #12 (Turkana) is 15.4% over budget. KES 2.1M spent vs KES 1.82M allocated. Okoye Drilling Ltd has 2 duplicate invoices flagged.
-
-*Action needed:* Freeze expenditure + review invoices this week.
-
-⚠️ *Donor Risk*
-52% of Q1 funding from USAID alone. Threshold exceeded. Begin alternate donor outreach.
-
-📋 *Compliance*
-Water Access Program: 7 reports overdue (oldest: 23 days). USAID hold risk on KES 3.2M tranche.
-
-— DataMartics Edge AI | 06:14 AM</div>
-              <div class="message-time">6:14 AM <span class="message-status">✓✓</span></div>
-            </div>
-
-            <div class="two-way-msg">
-              <div class="message-bubble received">
-                <div class="message-text">Show me Borehole 12 invoices</div>
-                <div class="message-time">6:22 AM</div>
-              </div>
-              <div class="message-bubble" style="margin-top:6px;">
-                <div class="message-text">📄 *Borehole #12 — Invoice Detail*
-
-Invoice #OD-2024-114: KES 340,000 (Oct 14)
-Invoice #OD-2024-114: KES 340,000 (Oct 22) ⚠️ DUPLICATE
-Invoice #OD-2024-118: KES 520,000 (Nov 3)
-Invoice #OD-2024-121: KES 890,000 (Nov 19)
-
-Total paid: KES 2,090,000
-Duplicate amount: KES 340,000
-
-*Pro feature: 2-way conversation active*</div>
-                <div class="message-time">6:22 AM <span class="message-status">✓✓</span></div>
-              </div>
-            </div>
-          </div>
-          <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:8px;padding:6px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:2px;">
-            Africa's Talking API · WhatsApp Channel · E2E Encrypted · AES-256-GCM
+          ))}
+          <div style={{padding:'10px 16px',fontFamily:'var(--mono)',fontSize:11,color:'var(--t3)',borderTop:'1px solid var(--b1)',display:'flex',justifyContent:'space-between'}}>
+            <span>Total records</span><span style={{color:'var(--green)'}}>41,209</span>
           </div>
         </div>
       </div>
     </div>
-
-    <div>
-      <div class="section-header">
-        <div class="section-title">Swahili Version — Field Coordinator</div>
-        <div class="card-badge badge-blue">SW</div>
-      </div>
-
-      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:10px;letter-spacing:0.1em;">TO: Omondi Otieno (Field Coordinator, Turkana)</div>
-      <div class="phone-shell">
-        <div class="phone-header">
-          <div class="phone-avatar">🏢</div>
-          <div>
-            <div class="phone-name">DataMartics · JamboAid</div>
-            <div class="phone-sub">leo asubuhi 6:15</div>
-          </div>
-        </div>
-        <div class="message-bubble">
-          <div class="message-text">🔴 *MUHIMU — Tatizo la Wafanyakazi*
-Turkana ina watumishi 6/9 hawafanyi kazi (matumizi 34%). Kisumu inachelewesha miradi 2 kwa sababu ya upungufu wa wafanyakazi.
-
-Hatua: Wasiliana na HQ kuhusu uhamishaji wa Achieng na Muthoni kwenda Kisumu wiki hii.
-
-🏥 *Dawa*
-Garissa ina dawa za malaria za siku 14 tu. Kisumu ina ziada. Usambazaji wa dharura unaohitajika ndani ya masaa 48.
-
-— DataMartics Edge AI | 06:15 AM</div>
-          <div class="message-time">6:15 AM <span class="message-status">✓✓</span></div>
-        </div>
-      </div>
-
-      <div style="margin-top:24px;">
-        <div class="section-header">
-          <div class="section-title">SMS Fallback — When WhatsApp Fails</div>
-          <div class="card-badge badge-amber">Fallback Active</div>
-        </div>
-        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:10px;letter-spacing:0.1em;">Sent via Africa's Talking SMS API when WhatsApp delivery fails after 3 retries</div>
-        <div class="sms-shell">
-          <div style="font-size:11px;color:#888;margin-bottom:8px;font-family:var(--mono);">+254 7XX XXX XXX · SMS Fallback</div>
-          <div class="sms-bubble">DATAMARTICS ALERT [JamboAid]:
-CRITICAL: Borehole#12 budget +15.4% over. Review Okoye Drilling invoices. DONOR RISK: 52% from USAID. COMPLIANCE: 7 reports overdue - USAID hold risk KES3.2M. Reply DETAIL for more. Africa's Talking SMS</div>
-        </div>
-        <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:8px;padding:6px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:2px;">
-          Africa's Talking SMS API · Bulk SMS fallback · Auto-retry after 3 WhatsApp failures · KES ~2/message
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ============================================================ -->
-<!-- PANEL 5: OFFLINE MODE -->
-<!-- ============================================================ -->
-<div class="panel" id="panel-offline">
-  <div class="grid-2" style="gap:16px;align-items:start;">
-    <div>
-      <div class="network-control">
-        <div>
-          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:4px;letter-spacing:0.1em;">NETWORK INTERFACE</div>
-          <div style="font-family:var(--mono);font-size:12px;color:var(--text2)" id="networkStateLabel">eth0 — Connected</div>
-        </div>
-        <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
-          <div class="toggle-switch" id="networkToggle" onclick="toggleNetwork()">
-            <div class="toggle-knob"></div>
-          </div>
-          <div id="toggleLabel" style="font-family:var(--mono);font-size:10px;color:var(--green);letter-spacing:0.1em;">ONLINE</div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-header">
-          <div class="card-title">Message Queue</div>
-          <div id="queueBadge" class="card-badge badge-green">0 queued</div>
-        </div>
-        <div id="queueItems">
-          <div style="font-family:var(--mono);font-size:11px;color:var(--text3);text-align:center;padding:20px;">No messages queued — system online</div>
-        </div>
-      </div>
-
-      <div class="terminal">
-        <div id="offlineLog">
-          <div class="term-line"><span class="term-prompt">$</span><span class="term-cmd"> datamartics-agent --watch</span></div>
-          <div class="term-success">[online] Network healthy — eth0 active</div>
-          <div class="term-success">[online] Message delivery: direct → Africa's Talking</div>
-          <div class="term-dim" style="padding-left:16px;">Toggle network above to simulate offline mode...</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">How Offline Mode Works</div>
-      </div>
-      <div style="font-size:13px;color:var(--text2);line-height:1.8;">
-        <p style="margin-bottom:12px;">DataMartics continues analyzing your database even with <strong style="color:var(--text)">no internet connection.</strong> The AI engine (Llama 3.2 via Ollama) runs entirely locally — it never needs the cloud to think.</p>
-        <p style="margin-bottom:12px;">When network is unavailable, generated reports are <strong style="color:var(--text)">encrypted and written to a local queue file</strong> (<code style="font-family:var(--mono);font-size:11px;color:var(--green)">/var/datamartics/queue/</code>). Each entry is signed with the next hash in the audit chain.</p>
-        <p style="margin-bottom:12px;">The moment connectivity is restored, the agent detects the interface coming back online, reads the queue oldest-first, and flushes all pending messages via <strong style="color:var(--text)">Africa's Talking SMS/WhatsApp API.</strong></p>
-        <p>This means a pharmacy owner or NGO coordinator in Turkana — where outages average 4-6 hours daily — <strong style="color:var(--text)">never misses a critical alert.</strong> It arrives the moment the network returns, with accurate timestamps.</p>
-      </div>
-      <div style="margin-top:16px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:2px;">
-        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.1em;margin-bottom:8px;">QUEUE FILE STRUCTURE</div>
-        <div style="font-family:var(--mono);font-size:10px;color:var(--text2);line-height:1.8;">
-          <div><span style="color:var(--text3)">/var/datamartics/queue/</span></div>
-          <div>  msg_1706158440_wanjiru.enc</div>
-          <div>  msg_1706158440_omondi.enc</div>
-          <div>  msg_1706161200_wanjiru.enc</div>
-          <div style="color:var(--text3)">  [AES-256-GCM encrypted, timestamped]</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ============================================================ -->
-<!-- PANEL 6: ARCHITECTURE -->
-<!-- ============================================================ -->
-<div class="panel" id="panel-architecture">
-  <div class="card" style="margin-bottom:16px;">
-    <div class="card-header">
-      <div class="card-title">System Architecture — Complete Data Flow</div>
-      <div class="card-badge badge-green">100% On-Premise</div>
-    </div>
-    <div class="arch-diagram">
-      <div class="arch-node">
-        <div class="arch-box">
-          <div class="arch-icon">🗄️</div>
-          <div class="arch-name">MySQL / PostgreSQL / Access / Excel</div>
-          <div class="arch-sub">Organization's existing DB</div>
-        </div>
-        <div class="arch-api">Read-only SELECT queries<br>database/sql driver</div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-node">
-        <div class="arch-box">
-          <div class="arch-icon">⚙️</div>
-          <div class="arch-name">Go Data Adapter</div>
-          <div class="arch-sub">Extract · Transform · Window</div>
-        </div>
-        <div class="arch-api">Golang 1.21+<br>go-sql-driver/mysql</div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-node">
-        <div class="arch-box" style="border-color:var(--green);box-shadow:0 0 20px var(--green-dim);">
-          <div class="arch-icon">🧠</div>
-          <div class="arch-name">Llama 3.2 3B via Ollama</div>
-          <div class="arch-sub">Local LLM inference</div>
-        </div>
-        <div class="arch-api">POST localhost:11434/api/generate<br>No cloud. No data leaves.</div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-node">
-        <div class="arch-box">
-          <div class="arch-icon">🔐</div>
-          <div class="arch-name">AES-256-GCM Encrypt + Queue</div>
-          <div class="arch-sub">Offline-resilient delivery</div>
-        </div>
-        <div class="arch-api">crypto/aes stdlib<br>Local queue on disk</div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-node">
-        <div class="arch-box">
-          <div class="arch-icon">📱</div>
-          <div class="arch-name">WhatsApp + SMS via Africa's Talking</div>
-          <div class="arch-sub">EN + SW · SMS fallback</div>
-        </div>
-        <div class="arch-api">api.africastalking.com<br>Only outbound connection</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid-3">
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Network Boundaries</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-dot" style="background:var(--green)"></div>
-        <div class="activity-text" style="font-size:12px;">All AI inference stays <strong>inside the server</strong></div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-dot" style="background:var(--green)"></div>
-        <div class="activity-text" style="font-size:12px;">Only outbound: <strong>Africa's Talking API</strong> for message delivery</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-dot" style="background:var(--green)"></div>
-        <div class="activity-text" style="font-size:12px;"><strong>No inbound</strong> connections accepted</div>
-      </div>
-      <div class="activity-item">
-        <div class="activity-dot" style="background:var(--red)"></div>
-        <div class="activity-text" style="font-size:12px;"><strong>No telemetry</strong> sent to DataMartics vendor</div>
-      </div>
-      <div class="activity-item" style="border:none">
-        <div class="activity-dot" style="background:var(--red)"></div>
-        <div class="activity-text" style="font-size:12px;"><strong>No remote access</strong> for vendor ever</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Audit Log — Hash Chain</div>
-      </div>
-      <div class="terminal" style="font-size:10px;line-height:1.7;">
-        <div style="color:var(--text3)">Entry #1847</div>
-        <div style="color:var(--text2)">ts: 2025-06-14T06:14:09Z</div>
-        <div style="color:var(--text2)">op: ANALYSIS_COMPLETE</div>
-        <div style="color:var(--text2)">insights: 5</div>
-        <div style="color:var(--green)">hash: a4f3c2e1d8b9...</div>
-        <div style="color:var(--text3)">prev: 9c2e1a4f7b3d...</div>
-        <div style="margin-top:6px;color:var(--text3)">Entry #1848</div>
-        <div style="color:var(--text2)">ts: 2025-06-14T06:14:09Z</div>
-        <div style="color:var(--text2)">op: MSG_DELIVERED</div>
-        <div style="color:var(--text2)">to: wanjiru@jamboaid</div>
-        <div style="color:var(--green)">hash: 7b3d9c2e1a4f...</div>
-        <div style="color:var(--text3)">prev: a4f3c2e1d8b9...</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Two-Way Conversation (Pro)</div>
-        <div class="card-badge badge-amber">Pro Feature</div>
-      </div>
-      <div style="font-size:12px;color:var(--text2);line-height:1.7;">
-        <p style="margin-bottom:8px;">Pro customers can reply to alerts and query the system conversationally via WhatsApp.</p>
-        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:2px;margin:8px 0;">
-          Africa's Talking inbound webhook<br>
-          → Go HTTP server (localhost)<br>
-          → ngrok tunnel (public endpoint)<br>
-          → Parse intent from message<br>
-          → Query MySQL for specifics<br>
-          → Ollama for natural language reply<br>
-          → Africa's Talking outbound
-        </div>
-        <p style="font-size:11px;color:var(--text3)">Commands: "Show me [project] invoices", "Staff status Turkana", "Budget remaining [program]"</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ============================================================ -->
-<!-- PANEL 7: PHARMACY MODE -->
-<!-- ============================================================ -->
-<div class="panel" id="panel-pharmacy">
-  <div class="mode-banner">
-    <span>💊</span>
-    <span>Same DataMartics Engine — Different Context. Faraja Pharmacy, Githurai, Nairobi. MySQL database, 18 months sales data.</span>
-  </div>
-
-  <div class="grid-4" style="margin-bottom:16px;">
-    <div class="card">
-      <div class="card-header"><div class="card-title">Monthly Revenue</div></div>
-      <div class="stat-value">400K</div>
-      <div class="stat-label">KES / month avg</div>
-      <div class="stat-sub">▲ 12% vs last year</div>
-    </div>
-    <div class="card">
-      <div class="card-header"><div class="card-title">Stockout Risk</div><div class="card-badge badge-red">3 items</div></div>
-      <div class="stat-value" style="color:var(--red)">3</div>
-      <div class="stat-label">SKUs critical</div>
-      <div class="stat-sub">Next 7 days</div>
-    </div>
-    <div class="card">
-      <div class="card-header"><div class="card-title">Fraud Alerts</div><div class="card-badge badge-amber">1</div></div>
-      <div class="stat-value" style="color:var(--amber)">1</div>
-      <div class="stat-label">Anomaly detected</div>
-      <div class="stat-sub">Late-night transaction</div>
-    </div>
-    <div class="card">
-      <div class="card-header"><div class="card-title">Monthly Savings</div></div>
-      <div class="stat-value" style="color:var(--green)">47K</div>
-      <div class="stat-label">KES projected</div>
-      <div class="stat-sub">ROI: 1.9 months</div>
-    </div>
-  </div>
-
-  <div class="grid-2">
-    <div>
-      <div class="insight-card critical">
-        <div class="insight-header">
-          <span class="insight-icon">💊</span>
-          <span class="insight-type critical">Critical — Stockout</span>
-          <span class="insight-meta">inventory | conf: 96%</span>
-        </div>
-        <div class="insight-text-en">Paracetamol 500mg stocks out in 3 days at current sales velocity (47 units/day). Current stock: 141 units. Reorder from Regal Pharmaceuticals typically takes 2 days. Place order today to avoid stockout.</div>
-        <div class="insight-action">→ Auto-draft order to Regal Pharmaceuticals for 500 units (Kshs 18,500). Confirm to send.</div>
-      </div>
-
-      <div class="insight-card warning">
-        <div class="insight-header">
-          <span class="insight-icon">🔍</span>
-          <span class="insight-type warning">Warning — Anomaly</span>
-          <span class="insight-meta">transactions | conf: 88%</span>
-        </div>
-        <div class="insight-text-en">Unusual sale: KES 45,000 transaction at 9:47 PM by Staff Imani (employee ID: 0047). This is 6.2x above average evening transaction value. No corresponding inventory adjustment recorded.</div>
-        <div class="insight-action">→ Review CCTV footage for 9:45-10:00 PM. Cross-check stock count for high-value items.</div>
-      </div>
-
-      <div class="insight-card opportunity">
-        <div class="insight-header">
-          <span class="insight-icon">📈</span>
-          <span class="insight-type opportunity">Opportunity</span>
-          <span class="insight-meta">seasonal | conf: 82%</span>
-        </div>
-        <div class="insight-text-en">Malaria medication demand is up 40% this week consistent with seasonal rain pattern. Historical data shows demand peaks for 6-8 weeks. Recommend increasing Artemether-Lumefantrine stock by 30% preemptively.</div>
-        <div class="insight-action">→ Increase order quantity by 30% on next Regal Pharmaceuticals reorder. Review pricing strategy.</div>
-      </div>
-    </div>
-
-    <div>
-      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:10px;letter-spacing:0.1em;">WhatsApp to Mama Wanjiku — 6:00 AM</div>
-      <div class="phone-shell">
-        <div class="phone-header">
-          <div class="phone-avatar">💊</div>
-          <div>
-            <div class="phone-name">DataMartics · Faraja Duka</div>
-            <div class="phone-sub">leo asubuhi 6:00 AM</div>
-          </div>
-        </div>
-        <div class="message-bubble">
-          <div class="message-text">🔴 *Paracetamol inaisha siku 3!*
-Hisa: vidonge 141. Mauzo: 47/siku.
-Agiza kutoka Regal Pharmaceuticals LEO.
-
-⚠️ *Muamala wa ajabu*
-KES 45,000 saa 9:47 usiku na Imani.
-Mara 6.2 zaidi ya kawaida. Angalia!
-
-📈 *Dawa za malaria*
-Mahitaji yameongezeka 40% wiki hii.
-Ongeza hifadhi kwa 30% — mvua inakuja.
-
-— DataMartics | 06:00 AM</div>
-          <div class="message-time">6:00 AM <span class="message-status">✓✓</span></div>
-        </div>
-      </div>
-      <div style="margin-top:12px;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:2px;">
-        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:6px;">SAME ENGINE. DIFFERENT PROMPT CONTEXT.</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.6;">The DataMartics AI agent adapts its analysis based on the organization type. NGO mode understands donor flows, grant covenants, and humanitarian logistics. Pharmacy mode understands inventory velocity, fraud patterns, and seasonal demand. One platform. Unlimited contexts.</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ============================================================ -->
-<!-- PANEL 8: ROI CALCULATOR -->
-<!-- ============================================================ -->
-<div class="panel" id="panel-roi">
-  <div class="grid-2" style="gap:24px;">
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">ROI Calculator — SME / Pharmacy</div>
-      </div>
-      <label class="calc-label">Monthly Revenue (KES)</label>
-      <input class="calc-input" type="number" id="revenue" value="400000" oninput="calcROI()">
-      <label class="calc-label">Current Stockout Loss (% of revenue)</label>
-      <input class="calc-input" type="number" id="stockoutPct" value="15" oninput="calcROI()">
-      <label class="calc-label">Estimated Theft/Fraud Loss (% of revenue)</label>
-      <input class="calc-input" type="number" id="theftPct" value="10" oninput="calcROI()">
-      <label class="calc-label">DataMartics Installation Cost (KES)</label>
-      <input class="calc-input" type="number" id="installCost" value="45000" oninput="calcROI()">
-
-      <div style="margin-top:24px;padding:20px;background:var(--bg);border:1px solid var(--border);border-radius:3px;">
-        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.1em;margin-bottom:12px;">MONTHLY SAVINGS (PROJECTED)</div>
-        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--text2);margin-bottom:6px;">
-          <span>Stockout reduction (40%)</span>
-          <span id="stockoutSaving" style="color:var(--green)">KES 24,000</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--text2);margin-bottom:6px;">
-          <span>Theft detection (30%)</span>
-          <span id="theftSaving" style="color:var(--green)">KES 12,000</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--text2);margin-bottom:16px;">
-          <span>Expiry prevention (est.)</span>
-          <span style="color:var(--green)">KES 8,000</span>
-        </div>
-        <div style="border-top:1px solid var(--border);padding-top:12px;">
-          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:4px;">TOTAL MONTHLY VALUE</div>
-          <div class="calc-result-big" id="totalSaving">KES 44,000</div>
-          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:8px;">PAYBACK PERIOD</div>
-          <div style="font-family:var(--mono);font-size:20px;color:var(--amber);margin-top:4px;" id="payback">1.0 months</div>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-header">
-          <div class="card-title">ROI Calculator — NGO</div>
-        </div>
-        <label class="calc-label">Annual Budget (KES)</label>
-        <input class="calc-input" type="number" id="ngoBudget" value="24000000" oninput="calcNGO()">
-        <label class="calc-label">Current Budget Variance (%)</label>
-        <input class="calc-input" type="number" id="ngoVariance" value="8" oninput="calcNGO()">
-
-        <div style="margin-top:20px;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:3px;">
-          <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.1em;margin-bottom:12px;">VALUE DELIVERED</div>
-          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--text2);margin-bottom:6px;">
-            <span>Budget overrun prevented (50%)</span>
-            <span id="ngoBudgetSaving" style="color:var(--green)">KES 960,000</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--text2);margin-bottom:6px;">
-            <span>Donor risk avoided</span>
-            <span style="color:var(--green)">Qualitative</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--text2);margin-bottom:16px;">
-            <span>Compliance fine prevented</span>
-            <span id="ngoComplianceSaving" style="color:var(--green)">KES 3,200,000</span>
-          </div>
-          <div style="border-top:1px solid var(--border);padding-top:12px;">
-            <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:4px;">TOTAL PROTECTED VALUE</div>
-            <div class="calc-result-big" id="ngoTotal">KES 4,160,000</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">Pricing</div>
-        </div>
-        <div class="db-item">
-          <span style="font-size:13px;color:var(--text2)">Software Starter</span>
-          <span style="font-family:var(--mono);color:var(--text)">KES 25,000 <span style="color:var(--text3)">one-time</span></span>
-        </div>
-        <div class="db-item">
-          <span style="font-size:13px;color:var(--text2)">Software Pro</span>
-          <span style="font-family:var(--mono);color:var(--text)">KES 45,000 <span style="color:var(--text3)">one-time</span></span>
-        </div>
-        <div class="db-item">
-          <span style="font-size:13px;color:var(--text2)">Hardware Bundle (RPi5)</span>
-          <span style="font-family:var(--mono);color:var(--text)">KES 55,000 <span style="color:var(--text3)">one-time</span></span>
-        </div>
-        <div class="db-item">
-          <span style="font-size:13px;color:var(--text2)">Annual Support</span>
-          <span style="font-family:var(--mono);color:var(--text)">KES 5,000 <span style="color:var(--text3)">/year</span></span>
-        </div>
-        <div class="db-item" style="border:none;margin-top:4px;">
-          <span style="font-size:12px;color:var(--text3)">vs. Cloud AI alternative</span>
-          <span style="font-family:var(--mono);color:var(--red)">KES 15-50K <span style="color:var(--text3)">/month</span></span>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-</div><!-- END MAIN -->
-
-<script>
-// TAB NAVIGATION
-function showPanel(name) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('panel-' + name).classList.add('active');
-  event.target.classList.add('active');
+  );
 }
 
-// LANGUAGE TOGGLE
-function setLang(lang, btn) {
-  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const enTexts = document.querySelectorAll('.insight-text-en');
-  const swTexts = document.querySelectorAll('.insight-text-sw');
-  if (lang === 'sw') {
-    enTexts.forEach(el => el.style.display = 'none');
-    swTexts.forEach(el => el.classList.add('visible'));
-  } else {
-    enTexts.forEach(el => el.style.display = 'block');
-    swTexts.forEach(el => el.classList.remove('visible'));
-  }
+// ── SCENE 3: HOW IT WORKS ────────────────────────────────────────────────────
+function Scene3() {
+  return (
+    <div className="scene-inner scroll-top">
+      <div className="eyebrow"><div className="eyebrow-line"/><span>How It Works</span></div>
+      <h2>The edge AI reads your data.<br/><span className="green">You get a WhatsApp.</span></h2>
+      <p className="lead">Everything runs on your own server. The AI never phones home. No cloud. No subscription. No behaviour change.</p>
+      <div className="flow-visual">
+        {[
+          { icon:'🗄️', label:'Your Database', sub:'MySQL / PostgreSQL\nAccess / Excel', api:'Existing data.\nNothing migrated.' },
+          null,
+          { icon:'⚙️', label:'Go Data Adapter', sub:'Read-only SELECT\nevery 60 min', api:'go-sql-driver/mysql' },
+          null,
+          { icon:'🧠', label:'Llama 3.2 via Ollama', sub:'Local LLM inference\nNo cloud. No key.', api:'localhost:11434', hl:true },
+          null,
+          { icon:'🔐', label:'Encrypt + Queue', sub:'AES-256-GCM\nOffline-resilient', api:'crypto/aes stdlib' },
+          null,
+          { icon:'📱', label:'WhatsApp + SMS', sub:"Africa's Talking\nEN + Swahili", api:'Only outbound call' },
+        ].map((node, i) => {
+          if (!node) return <div className="flow-arrow" key={i}>→</div>;
+          return (
+            <div className="flow-node" key={i} style={node.hl ? {borderColor:'var(--green)',boxShadow:'0 0 24px var(--gdim)'} : {}}>
+              <div className="flow-icon">{node.icon}</div>
+              <div className="flow-label">{node.label}</div>
+              <div className="flow-sub">{node.sub}</div>
+              <div style={{marginTop:8,padding:'3px 6px',background:'var(--bg)',border:'1px solid var(--b1)',borderRadius:2,fontFamily:'var(--mono)',fontSize:9,color:'var(--t3)',textAlign:'center',whiteSpace:'pre-line'}}>{node.api}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:12,marginTop:24}}>
+        {[
+          ['🔒','Data never leaves','The LLM runs on your machine. Only the WhatsApp message goes out — nothing else.'],
+          ['📵','Works 100% offline','Analysis continues without internet. Reports queue and deliver when connection returns.'],
+          ['🔄','Zero behaviour change','No new software. No dashboard. No training. Just a WhatsApp at 6am.'],
+        ].map(([icon,title,desc]) => (
+          <Card key={title}>
+            <div style={{fontSize:20,marginBottom:8}}>{icon}</div>
+            <div style={{fontWeight:600,marginBottom:6,fontSize:14}}>{title}</div>
+            <div style={{fontSize:13,color:'var(--t2)',lineHeight:1.5}}>{desc}</div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
 }
 
-// LIVE ANALYSIS SIMULATION
-let analysisRunning = false;
-function runAnalysis() {
-  if (analysisRunning) return;
-  analysisRunning = true;
+// ── SCENE 4: LIVE ANALYSIS ───────────────────────────────────────────────────
+function Scene4({onComplete}) {
+  const [lines, setLines] = useState([]);
+  const [stepIdx, setStepIdx] = useState(-1);
+  const [running, setRunning] = useState(false);
+  const [done, setDone] = useState(false);
+  const termRef = useRef();
+  const timers = useRef([]);
 
-  // Reset steps
-  for (let i = 1; i <= 11; i++) {
-    const el = document.getElementById('step' + i);
-    el.classList.remove('done', 'running');
-    el.querySelector('.step-icon').textContent = '—';
-  }
-  document.getElementById('analysisDone').style.display = 'none';
-  document.getElementById('llmOutput').innerHTML = '<div style="color:var(--text3);font-style:italic;">Waiting for LLM response...</div>';
+  const clearAll = () => { timers.current.forEach(clearTimeout); timers.current = []; };
 
-  const steps = [
-    { delay: 200, text: '✓' },
-    { delay: 600, text: '✓' },
-    { delay: 1000, text: '✓' },
-    { delay: 1500, text: '✓' },
-    { delay: 2000, text: '✓' },
-    { delay: 2400, text: '✓' },
-    { delay: 5600, text: '✓' },
-    { delay: 6000, text: '✓' },
-    { delay: 6400, text: '✓' },
-    { delay: 6800, text: '✓' },
-    { delay: 7200, text: '✓' },
-  ];
+  const runAnalysis = useCallback(() => {
+    if (running) return;
+    clearAll();
+    setRunning(true); setDone(false); setLines([]); setStepIdx(-1);
 
-  steps.forEach((s, i) => {
-    const stepNum = i + 1;
-    // Mark as running
-    setTimeout(() => {
-      const el = document.getElementById('step' + stepNum);
-      el.classList.add('running');
-      el.querySelector('.step-icon').textContent = '›';
-    }, s.delay - 100);
-    // Mark as done
-    setTimeout(() => {
-      const el = document.getElementById('step' + stepNum);
-      el.classList.remove('running');
-      el.classList.add('done');
-      el.querySelector('.step-icon').textContent = s.text;
-    }, s.delay + 300);
-  });
-
-  // LLM typing simulation (starts at step 6 ~2400ms)
-  setTimeout(() => {
-    const llmDiv = document.getElementById('llmOutput');
-    const llmText = `ANALYSIS RESULTS — JamboAid NGO — 2025-06-14\n\n[CRITICAL] Budget: Borehole #12 expenditure KES 2.1M vs KES 1.82M budget (15.4% over). Okoye Drilling Ltd — 2 invoices flagged as duplicate (Invoice #OD-2024-114 appears twice: Oct 14 + Oct 22). Recommend immediate freeze + audit.\n\n[CRITICAL] Medical Supply: Kisumu allocation 2.1x higher than Garissa despite comparable populations. Garissa has 14-day ORS + malaria kit supply remaining. Emergency reallocation required.\n\n[WARNING] Donor Concentration: 52% of Q1 funding from USAID (KES 12.4M). Exceeds 40% risk threshold. Scenario: delayed disbursement would impact Garissa/Turkana ops within 6 weeks.\n\n[WARNING] Staff Utilization: Turkana 34% utilized (6/9 staff unassigned) vs Kisumu 87% with 2 delayed projects. Redeploy Achieng + Muthoni + 2 others to Kisumu immediately.\n\n[COMPLIANCE] Water Access Program: 7 field reports overdue, oldest 23 days. USAID reporting covenant breach risk. Next tranche KES 3.2M at risk of hold if not resolved within 7 days.`;
-
-    let i = 0;
-    llmDiv.innerHTML = '';
-    const cursor = document.createElement('span');
-    cursor.className = 'cursor';
-
-    function typeChar() {
-      if (i < llmText.length) {
-        if (llmText[i] === '\n') {
-          llmDiv.appendChild(document.createElement('br'));
-        } else {
-          const span = document.createElement('span');
-          span.style.color = llmText[i] === '[' || (i > 0 && llmText[i-1] === ']') ? 'var(--text)' : 'var(--text2)';
-          if (llmText.substring(i).startsWith('[CRITICAL]')) span.style.color = 'var(--red)';
-          if (llmText.substring(i).startsWith('[WARNING]')) span.style.color = 'var(--amber)';
-          if (llmText.substring(i).startsWith('[COMPLIANCE]')) span.style.color = 'var(--blue)';
-          span.textContent = llmText[i];
-          llmDiv.appendChild(span);
-        }
-        i++;
-        setTimeout(typeChar, Math.random() * 8 + 2);
-      } else {
-        analysisRunning = false;
-        document.getElementById('analysisDone').style.display = 'block';
-      }
-    }
-    typeChar();
-  }, 2400);
-}
-
-// OFFLINE MODE TOGGLE
-let isOnline = true;
-let queuedMessages = [];
-
-function toggleNetwork() {
-  isOnline = !isOnline;
-  const toggle = document.getElementById('networkToggle');
-  const label = document.getElementById('toggleLabel');
-  const networkStatus = document.getElementById('networkStatus');
-  const networkLabel = document.getElementById('networkLabel');
-  const stateLabel = document.getElementById('networkStateLabel');
-  const log = document.getElementById('offlineLog');
-
-  if (!isOnline) {
-    toggle.classList.add('off');
-    label.textContent = 'OFFLINE';
-    label.style.color = 'var(--red)';
-    networkStatus.className = 'status-pill offline';
-    networkLabel.textContent = 'OFFLINE';
-    stateLabel.textContent = 'eth0 — Disconnected';
-
-    // Queue some messages
-    queuedMessages = [
-      { id: 'msg_1706158440_wanjiru', label: 'Finance Report → Wanjiru Kamau', time: '06:14' },
-      { id: 'msg_1706158440_omondi', label: 'Field Report → Omondi Otieno (SW)', time: '06:14' },
-      { id: 'msg_1706161200_wanjiru', label: 'Budget Alert → Wanjiru Kamau', time: '07:00' },
-    ];
-
-    renderQueue();
-
-    document.getElementById('queueBadge').textContent = '3 queued';
-    document.getElementById('queueBadge').className = 'card-badge badge-amber';
-
-    log.innerHTML += `
-      <div style="color:var(--red);padding-left:16px;">[OFFLINE] Network interface eth0 down</div>
-      <div style="color:var(--amber);padding-left:16px;">[QUEUE] Analysis complete — reports queued to disk</div>
-      <div style="color:var(--amber);padding-left:16px;">[QUEUE] 3 encrypted messages written to /var/datamartics/queue/</div>
-      <div style="color:var(--text3);padding-left:16px;">[INFO] AI inference continues locally — no cloud needed</div>
-    `;
-  } else {
-    toggle.classList.remove('off');
-    label.textContent = 'ONLINE';
-    label.style.color = 'var(--green)';
-    networkStatus.className = 'status-pill online';
-    networkLabel.textContent = 'ONLINE';
-    stateLabel.textContent = 'eth0 — Connected';
-
-    log.innerHTML += `
-      <div style="color:var(--green);padding-left:16px;">[ONLINE] Network interface eth0 restored</div>
-      <div style="color:var(--green);padding-left:16px;">[FLUSH] Reading queue — 3 messages pending</div>
-    `;
-
-    // Animate sending queued messages
-    queuedMessages.forEach((msg, i) => {
-      setTimeout(() => {
-        msg.sent = true;
-        renderQueue();
-        const logDiv = document.getElementById('offlineLog');
-        logDiv.innerHTML += `<div style="color:var(--green);padding-left:16px;">[SENT] ${msg.label} → Africa's Talking API ✓</div>`;
-        logDiv.scrollTop = logDiv.scrollHeight;
-
-        if (i === queuedMessages.length - 1) {
-          document.getElementById('queueBadge').textContent = '0 queued';
-          document.getElementById('queueBadge').className = 'card-badge badge-green';
-          logDiv.innerHTML += `<div style="color:var(--green);padding-left:16px;">[FLUSH] Queue empty — all messages delivered</div>`;
-        }
-      }, i * 800 + 300);
+    TERMINAL_LINES.forEach(({delay, cls, text}) => {
+      const t = setTimeout(() => {
+        setLines(prev => [...prev, {cls, text}]);
+        if (termRef.current) termRef.current.scrollTop = termRef.current.scrollHeight;
+      }, delay);
+      timers.current.push(t);
     });
-  }
-}
 
-function renderQueue() {
-  const container = document.getElementById('queueItems');
-  if (queuedMessages.length === 0) {
-    container.innerHTML = '<div style="font-family:var(--mono);font-size:11px;color:var(--text3);text-align:center;padding:20px;">No messages queued — system online</div>';
-    return;
-  }
-  container.innerHTML = queuedMessages.map(msg => `
-    <div class="queue-item ${msg.sent ? 'sent' : ''}">
-      <span>${msg.sent ? '✓' : '⏳'}</span>
-      <span style="flex:1">${msg.label}</span>
-      <span style="color:var(--text3)">${msg.time}</span>
-      <span>${msg.sent ? 'SENT' : 'QUEUED'}</span>
+    [500,1400,2700,2900,3300,6900,7100,7600,8000,9400].forEach((d,i) => {
+      timers.current.push(setTimeout(() => setStepIdx(i), d));
+    });
+
+    timers.current.push(setTimeout(() => {
+      setRunning(false); setDone(true);
+      if (onComplete) onComplete();
+    }, 10200));
+  }, [running]);
+
+  useEffect(() => () => clearAll(), []);
+
+  return (
+    <div className="scene-inner wide scroll-top" style={{paddingTop:90}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20,flexWrap:'wrap',gap:12}}>
+        <div>
+          <div className="eyebrow" style={{marginBottom:8}}><div className="eyebrow-line"/><span>Live Demonstration</span></div>
+          <h2 style={{marginBottom:0}}>Watch it <span className="green">run.</span></h2>
+        </div>
+        <button className="run-btn" style={{width:'auto',padding:'12px 32px'}} onClick={runAnalysis} disabled={running}>
+          {running ? '⏳ Running...' : done ? '↺ Run Again' : '▶ Run Analysis'}
+        </button>
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,minHeight:480}}>
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          <div className="terminal-box" ref={termRef} style={{flex:1,minHeight:400}}>
+            <div className="term-header">
+              <div className="term-dot" style={{background:'#f05555'}}/>
+              <div className="term-dot" style={{background:'#f0a500'}}/>
+              <div className="term-dot" style={{background:'#00d48c'}}/>
+              <div className="term-title">jamboaid-server · datamartics-agent</div>
+            </div>
+            {lines.length === 0 && !running && <div className="t-dim">Click "Run Analysis" to start →</div>}
+            {lines.map((l,i) => <div key={i} className={l.cls}>{l.text || <br/>}</div>)}
+            {running && lines.length > 0 && <span style={{display:'inline-flex',gap:3,marginTop:4}}><span className="td"/><span className="td"/><span className="td"/></span>}
+          </div>
+        </div>
+
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          <div style={{background:'var(--s1)',border:'1px solid var(--b1)',borderRadius:3,padding:'14px 0',flex:1}}>
+            <div style={{fontFamily:'var(--mono)',fontSize:10,letterSpacing:'.15em',textTransform:'uppercase',color:'var(--t3)',padding:'0 14px 10px',borderBottom:'1px solid var(--b1)',marginBottom:2}}>Pipeline</div>
+            {STEPS.map((s,i) => {
+              const status = stepIdx > i ? 'done' : stepIdx === i ? 'active' : '';
+              const icon = stepIdx > i ? '✓' : stepIdx === i ? '›' : '·';
+              return <div key={i} className={`step-item ${status}`}><span className="step-icon">{icon}</span><span>{s}</span></div>;
+            })}
+          </div>
+          {done && (
+            <div style={{background:'var(--gdim)',border:'1px solid var(--glow)',borderRadius:3,padding:'12px 14px',fontFamily:'var(--mono)',fontSize:11,color:'var(--green)',lineHeight:1.8}}>
+              ✓ 5 insights generated in 4.2s<br/>
+              ✓ EN + SW reports encrypted<br/>
+              ✓ Delivered to 2 recipients<br/>
+              ✓ Audit log updated · chain intact
+            </div>
+          )}
+          <div style={{background:'var(--s1)',border:'1px solid var(--b1)',borderRadius:3,padding:'12px 14px'}}>
+            <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.1em',marginBottom:8,textTransform:'uppercase'}}>Ollama API Call</div>
+            <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t2)',lineHeight:1.7}}>
+              <div><span style={{color:'var(--blue)'}}>POST</span> localhost:11434/api/generate</div>
+              <div style={{color:'var(--t3)'}}>{`{ model: "llama3.2:3b", stream: false }`}</div>
+              <div style={{marginTop:4,color:'var(--t3)'}}>No API key. No cloud. Runs on your server.</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  `).join('');
+  );
 }
 
-// ROI CALCULATOR
-function calcROI() {
-  const rev = parseFloat(document.getElementById('revenue').value) || 0;
-  const stockoutPct = parseFloat(document.getElementById('stockoutPct').value) || 0;
-  const theftPct = parseFloat(document.getElementById('theftPct').value) || 0;
-  const installCost = parseFloat(document.getElementById('installCost').value) || 45000;
+// ── SCENE 5: OUTPUT ──────────────────────────────────────────────────────────
+function Scene5() {
+  const [sw, setSw] = useState(false);
+  const [showSMS, setShowSMS] = useState(false);
 
-  const stockoutLoss = rev * (stockoutPct / 100);
-  const theftLoss = rev * (theftPct / 100);
+  return (
+    <div className="scene-inner wide scroll-top" style={{paddingTop:90}}>
+      <div className="eyebrow"><div className="eyebrow-line"/><span>The Output</span></div>
+      <h2>What JamboAid <span className="green">actually received.</span></h2>
 
-  const stockoutSaving = stockoutLoss * 0.40;
-  const theftSaving = theftLoss * 0.30;
-  const expirySaving = 8000;
-  const total = stockoutSaving + theftSaving + expirySaving;
-  const payback = total > 0 ? (installCost / total).toFixed(1) : '∞';
+      <div style={{display:'grid',gridTemplateColumns:'1.2fr 1fr',gap:28,alignItems:'start'}}>
+        <div>
+          <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:14}}>
+            <span style={{fontFamily:'var(--mono)',fontSize:11,color:'var(--t3)'}}>Language:</span>
+            <div className="lang-toggle">
+              <button className={`lbtn ${!sw?'active':''}`} onClick={()=>setSw(false)}>English</button>
+              <button className={`lbtn ${sw?'active':''}`} onClick={()=>setSw(true)}>Kiswahili</button>
+            </div>
+          </div>
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            {INSIGHTS_EN.map((_,i) => <InsightCard key={i} idx={i} sw={sw}/>)}
+          </div>
+        </div>
 
-  document.getElementById('stockoutSaving').textContent = 'KES ' + Math.round(stockoutSaving).toLocaleString();
-  document.getElementById('theftSaving').textContent = 'KES ' + Math.round(theftSaving).toLocaleString();
-  document.getElementById('totalSaving').textContent = 'KES ' + Math.round(total).toLocaleString();
-  document.getElementById('payback').textContent = payback + ' months';
+        <div>
+          <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.12em',textTransform:'uppercase',marginBottom:10}}>
+            WhatsApp → Wanjiru Kamau (Finance Director)
+          </div>
+          <div className="phone">
+            <div className="ph-header">
+              <div className="ph-avatar">🏢</div>
+              <div><div className="ph-name">DataMartics · JamboAid</div><div className="ph-sub">{sw?'leo asubuhi 6:14':'today at 6:14 AM'}</div></div>
+            </div>
+            <div className="bubble">
+              <div className="bubble-text">{sw?WA_SW:WA_EN}</div>
+              <div className="bubble-time">6:14 AM <span className="tick">✓✓</span></div>
+            </div>
+            <div className="bubble recv" style={{marginTop:10}}>
+              <div className="bubble-text">{sw?'Nionyeshe ankara za Kisima 12':'Show me Borehole 12 invoices'}</div>
+              <div className="bubble-time">6:22 AM</div>
+            </div>
+            <div className="bubble" style={{marginTop:6}}>
+              <div className="bubble-text">{sw
+                ?`📄 Kisima #12 — Ankara\n\n#OD-114: KES 340,000 (Oct 14)\n#OD-114: KES 340,000 (Oct 22) ⚠️\n#OD-118: KES 520,000 (Nov 3)\n\nNakala: KES 340,000`
+                :`📄 Borehole #12 — Invoices\n\n#OD-114: KES 340,000 (Oct 14)\n#OD-114: KES 340,000 (Oct 22) ⚠️ DUPE\n#OD-118: KES 520,000 (Nov 3)\n\nDuplicate: KES 340,000`
+              }</div>
+              <div className="bubble-time">6:22 AM <span className="tick">✓✓</span></div>
+            </div>
+          </div>
+
+          <div style={{marginTop:12,display:'flex',alignItems:'center',gap:10,padding:'10px 14px',background:'var(--adim)',border:'1px solid #f0a50025',borderRadius:2,cursor:'pointer',fontFamily:'var(--mono)',fontSize:11,color:'var(--amber)'}}
+            onClick={()=>setShowSMS(!showSMS)}>
+            <div className={`tog ${showSMS?'off':''}`}><div className="knob"/></div>
+            <span>{showSMS?'📵 WhatsApp failed — SMS fallback sent':'✅ WhatsApp online — click to simulate failure'}</span>
+          </div>
+          {showSMS && (
+            <div>
+              <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',margin:'10px 0 6px',letterSpacing:'.1em',textTransform:'uppercase'}}>SMS Fallback · Africa's Talking API</div>
+              <div className="sms-box"><div className="sms-bubble">{SMS_MSG}</div></div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
 
-function calcNGO() {
-  const budget = parseFloat(document.getElementById('ngoBudget').value) || 0;
-  const variance = parseFloat(document.getElementById('ngoVariance').value) || 0;
-  const overrun = budget * (variance / 100);
-  const prevented = overrun * 0.5;
-  const compliance = 3200000;
-  const total = prevented + compliance;
+// ── SCENE 6: OFFLINE MODE ────────────────────────────────────────────────────
+function Scene6() {
+  const [isOnline, setIsOnline] = useState(true);
+  const [queue, setQueue] = useState([]);
+  const [logLines, setLogLines] = useState([
+    { cls:'t-ok',  text:'[online] Network healthy — eth0 active' },
+    { cls:'t-ok',  text:"[online] Delivery mode: direct → Africa's Talking" },
+    { cls:'t-dim', text:'Toggle the network switch above to simulate an outage...' },
+  ]);
+  const timers = useRef([]);
 
-  document.getElementById('ngoBudgetSaving').textContent = 'KES ' + Math.round(prevented).toLocaleString();
-  document.getElementById('ngoTotal').textContent = 'KES ' + Math.round(total).toLocaleString();
+  const addLog = (cls, text) => setLogLines(prev => [...prev, {cls, text}]);
+
+  const toggle = () => {
+    timers.current.forEach(clearTimeout); timers.current = [];
+    if (isOnline) {
+      setIsOnline(false);
+      const msgs = [
+        { id:1, label:'Finance Report → Wanjiru Kamau', time:'06:14' },
+        { id:2, label:'Field Report → Omondi Otieno (SW)', time:'06:14' },
+        { id:3, label:'Budget Alert → Wanjiru Kamau', time:'07:00' },
+      ];
+      setQueue(msgs.map(m => ({...m, sent:false})));
+      addLog('t-err',  '[OFFLINE] Network interface eth0 — disconnected');
+      addLog('t-warn', '[QUEUE]   Analysis complete — reports queued to disk');
+      addLog('t-warn', '[QUEUE]   3 encrypted messages written to /var/datamartics/queue/');
+      addLog('t-dim',  '[INFO]    LLM inference continues locally — unaffected');
+    } else {
+      setIsOnline(true);
+      addLog('t-ok',   '[ONLINE]  Network interface eth0 — restored');
+      addLog('t-ok',   '[FLUSH]   Reading queue — 3 messages pending...');
+      [0,1,2].forEach(i => {
+        timers.current.push(setTimeout(() => {
+          setQueue(prev => prev.map((m,idx) => idx === i ? {...m, sent:true} : m));
+          addLog('t-ok', `[SENT]    ${['Wanjiru Kamau','Omondi Otieno (SW)','Wanjiru Kamau'][i]} → delivered ✓`);
+          if (i === 2) addLog('t-ok', '[FLUSH]   Queue empty — all messages delivered');
+        }, i * 900 + 400));
+      });
+    }
+  };
+
+  return (
+    <div className="scene-inner scroll-top">
+      <div className="eyebrow"><div className="eyebrow-line"/><span>Offline Capability</span></div>
+      <h2>The internet goes down.<br/><span className="green">DataMartics doesn't.</span></h2>
+      <p className="lead" style={{marginBottom:28}}>
+        In Turkana, internet outages average <strong>4–6 hours daily</strong>. DataMartics is designed for this reality. The AI runs locally. Reports queue. They deliver the moment connection returns.
+      </p>
+
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,alignItems:'start'}}>
+        <div>
+          {/* Toggle */}
+          <div style={{display:'flex',alignItems:'center',gap:14,padding:'14px 16px',background:'var(--s1)',border:'1px solid var(--b1)',borderRadius:3,marginBottom:14,cursor:'pointer'}} onClick={toggle}>
+            <div>
+              <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.1em',marginBottom:3,textTransform:'uppercase'}}>Network Interface</div>
+              <div style={{fontFamily:'var(--mono)',fontSize:13,color:isOnline?'var(--green)':'var(--red)'}}>{isOnline ? 'eth0 — Connected' : 'eth0 — Disconnected'}</div>
+            </div>
+            <div style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:10}}>
+              <div className={`tog ${isOnline?'':'off'}`}><div className="knob"/></div>
+              <div style={{fontFamily:'var(--mono)',fontSize:11,color:isOnline?'var(--green)':'var(--red)',letterSpacing:'.1em',textTransform:'uppercase'}}>{isOnline?'ONLINE':'OFFLINE'}</div>
+            </div>
+          </div>
+
+          {/* Queue */}
+          <div style={{background:'var(--s1)',border:'1px solid var(--b1)',borderRadius:3,padding:'14px 14px'}}>
+            <div style={{fontFamily:'var(--mono)',fontSize:10,letterSpacing:'.15em',textTransform:'uppercase',color:'var(--t3)',marginBottom:12}}>
+              Message Queue — {queue.filter(m=>!m.sent).length} pending
+            </div>
+            {queue.length === 0
+              ? <div style={{fontFamily:'var(--mono)',fontSize:11,color:'var(--t3)',textAlign:'center',padding:'16px 0'}}>No messages queued — network online</div>
+              : queue.map(m => (
+                <div key={m.id} className={`queue-item ${m.sent?'sent':''}`}>
+                  <span>{m.sent ? '✓' : '⏳'}</span>
+                  <span style={{flex:1}}>{m.label}</span>
+                  <span style={{color:'var(--t3)'}}>{m.time}</span>
+                  <span>{m.sent ? 'SENT' : 'QUEUED'}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div>
+          {/* Log */}
+          <div className="terminal-box" style={{height:280,overflow:'auto'}}>
+            <div className="term-header">
+              <div className="term-dot" style={{background:'#f05555'}}/>
+              <div className="term-dot" style={{background:'#f0a500'}}/>
+              <div className="term-dot" style={{background:'#00d48c'}}/>
+              <div className="term-title">queue-manager · watch mode</div>
+            </div>
+            {logLines.map((l,i) => <div key={i} className={l.cls}>{l.text}</div>)}
+          </div>
+
+          {/* How it works */}
+          <Card style={{marginTop:14}}>
+            <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.12em',textTransform:'uppercase',marginBottom:12}}>How offline works</div>
+            {[
+              ['🧠','AI inference runs locally','Llama 3.2 via Ollama never needs the internet. Analysis continues unaffected during any outage.'],
+              ['📦','Reports queue to disk','Generated reports are AES-256-GCM encrypted and written to /var/datamartics/queue/ with timestamps.'],
+              ['📡','Automatic flush on restore','The moment eth0 reconnects, the queue manager reads oldest-first and delivers via Africa\'s Talking.'],
+            ].map(([icon,title,desc]) => (
+              <div key={title} style={{display:'flex',gap:10,marginBottom:12}}>
+                <span style={{fontSize:16,flexShrink:0}}>{icon}</span>
+                <div><div style={{fontSize:13,fontWeight:600,marginBottom:2}}>{title}</div><div style={{fontSize:12,color:'var(--t2)',lineHeight:1.5}}>{desc}</div></div>
+              </div>
+            ))}
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-// INIT
-calcROI();
-calcNGO();
+// ── SCENE 7: VM BUILD STORY ──────────────────────────────────────────────────
+function Scene7() {
+  return (
+    <div className="scene-inner scroll-top">
+      <div className="eyebrow"><div className="eyebrow-line"/><span>The Build</span></div>
+      <h2>How this is <span className="green">actually built.</span></h2>
+      <p className="lead" style={{marginBottom:28}}>
+        No edge hardware yet — the prototype runs in an <strong>isolated Linux environment</strong> that faithfully represents how DataMartics would operate on any SME or NGO server.
+      </p>
+
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,alignItems:'start'}}>
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          {[
+            { step:'01', icon:'💻', title:'Ubuntu VM (8GB RAM, 4 vCPU)', body:"An Ubuntu 22.04 virtual machine — or isolated Docker environment on a Linux host — represents the organisation's on-premise server. This is identical to what would run on a KES 25K edge box in the field.", tag:'VirtualBox / Ubuntu 22.04 LTS' },
+            { step:'02', icon:'🗄️', title:'MySQL + Synthetic NGO Data', body:'A MySQL 8.0 database seeded with 18 months of realistic JamboAid operational data — 41,209 rows across 7 tables with embedded seasonality, anomalies, and real Kenyan geographic patterns.', tag:'go run generate_data.go' },
+            { step:'03', icon:'🧠', title:'Ollama + Llama 3.2 3B', body:'Ollama is installed on the VM and pulls the Llama 3.2 3B model (2GB). The Go agent calls it via REST on localhost:11434. No internet required after the one-time model download.', tag:'ollama run llama3.2:3b' },
+            { step:'04', icon:'⚙️', title:'DataMartics Go Agent', body:'~2,500 lines of Go: a database adapter, AI engine, report formatter, AES-256-GCM encryptor, message queue, and audit logger. Single binary deployment. Runs as a systemd service.', tag:'go build -o datamartics-agent .' },
+            { step:'05', icon:'📱', title:"Africa's Talking + ngrok", body:"The Go agent sends WhatsApp/SMS via Africa's Talking sandbox API. For two-way conversation, ngrok exposes localhost to receive inbound webhook replies — demonstrating the full pro-tier flow.", tag:"AT_API_KEY=... ./datamartics-agent" },
+          ].map(s => (
+            <div key={s.step} style={{display:'flex',gap:14,padding:'14px 16px',background:'var(--s1)',border:'1px solid var(--b1)',borderRadius:2}}>
+              <div style={{fontFamily:'var(--mono)',fontSize:22,flexShrink:0,paddingTop:2}}>{s.icon}</div>
+              <div>
+                <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:4}}>
+                  <div style={{fontFamily:'var(--mono)',fontSize:9,color:'var(--t3)',letterSpacing:'.15em'}}>STEP {s.step}</div>
+                </div>
+                <div style={{fontWeight:600,fontSize:14,marginBottom:4}}>{s.title}</div>
+                <div style={{fontSize:12,color:'var(--t2)',lineHeight:1.55,marginBottom:6}}>{s.body}</div>
+                <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--green)',padding:'3px 8px',background:'var(--gdim)',border:'1px solid var(--glow)',borderRadius:2,display:'inline-block'}}>{s.tag}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{display:'flex',flexDirection:'column',gap:14}}>
+          <div className="vm-box">
+            <div className="vm-titlebar">
+              <div className="vm-dot" style={{background:'#f05555'}}/>
+              <div className="vm-dot" style={{background:'#f0a500'}}/>
+              <div className="vm-dot" style={{background:'#00d48c'}}/>
+              <div className="vm-title">Ubuntu 22.04 LTS · 8GB RAM · 4 vCPU</div>
+            </div>
+            <div className="vm-body">
+              <div className="t-dim">$ neofetch --off</div>
+              <div className="t-ok">OS: Ubuntu 22.04.3 LTS x86_64</div>
+              <div className="t-ok">Kernel: 5.15.0-91-generic</div>
+              <div className="t-dim">Memory: 1.2GiB / 8.0GiB</div>
+              <div style={{marginTop:8}} className="t-dim">$ systemctl status datamartics-agent</div>
+              <div className="t-ok">● datamartics-agent.service</div>
+              <div className="t-ok">   Active: active (running) since 2025-06-14</div>
+              <div className="t-dim">   Main PID: 1842 (datamartics-agent)</div>
+              <div style={{marginTop:8}} className="t-dim">$ ollama list</div>
+              <div className="t-ok">llama3.2:3b · 2.0 GB · Modified today</div>
+              <div style={{marginTop:8}} className="t-dim">$ mysql -u readonly_user -p jamboaid_db</div>
+              <div className="t-ok">mysql&gt; SELECT COUNT(*) FROM all_tables;</div>
+              <div className="t-ok">41209 rows across 7 tables</div>
+              <div style={{marginTop:8}} className="t-dim">$ curl localhost:11434/api/tags</div>
+              <div className="t-ok">{"{ \"models\": [{\"name\": \"llama3.2:3b\"}] }"}</div>
+            </div>
+          </div>
+
+          <Card>
+            <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.12em',textTransform:'uppercase',marginBottom:12}}>Why VM, not hardware</div>
+            <p style={{fontSize:13,color:'var(--t2)',lineHeight:1.6,marginBottom:10}}>
+              The real DataMartics product installs on a customer's <strong style={{color:'var(--t1)'}}>existing server</strong> — or ships on a pre-configured Raspberry Pi 5 (Phase 2). For this prototype, a VM provides an identical software environment without manufacturing cost or shipping time.
+            </p>
+            <p style={{fontSize:13,color:'var(--t2)',lineHeight:1.6}}>
+              Every command you see in this demo runs verbatim on the VM. The demo is <span className="green">fully reproducible</span> — clone the repo, run one setup script, and the entire JamboAid simulation is live.
+            </p>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── SCENE 8: ROI ─────────────────────────────────────────────────────────────
+function Scene8() {
+  const [rev, setRev] = useState(400000);
+  const [spct, setSpct] = useState(15);
+  const [tpct, setTpct] = useState(10);
+  const [cost, setCost] = useState(45000);
+  const [budget, setBudget] = useState(24000000);
+  const [bvar, setBvar] = useState(8);
+
+  const stockSaving = rev * (spct/100) * 0.40;
+  const theftSaving = rev * (tpct/100) * 0.30;
+  const expiry = 8000;
+  const total = stockSaving + theftSaving + expiry;
+  const payback = total > 0 ? (cost/total).toFixed(1) : '∞';
+  const ngoProtected = (budget * (bvar/100) * 0.5) + 3200000;
+
+  return (
+    <div className="scene-inner scroll-top">
+      <div className="eyebrow"><div className="eyebrow-line"/><span>Return on Investment</span></div>
+      <h2>The numbers<br/><span className="green">make the case.</span></h2>
+
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:24,alignItems:'start',marginTop:8}}>
+        {/* SME Calculator */}
+        <div>
+          <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.15em',textTransform:'uppercase',marginBottom:14}}>SME / Pharmacy Calculator</div>
+          <label className="calc-label">Monthly Revenue (KES)</label>
+          <input className="calc-input" type="number" value={rev} onChange={e=>setRev(+e.target.value||0)}/>
+          <label className="calc-label">Stockout Loss (% of revenue)</label>
+          <input className="calc-input" type="number" value={spct} onChange={e=>setSpct(+e.target.value||0)}/>
+          <label className="calc-label">Theft / Fraud Loss (% of revenue)</label>
+          <input className="calc-input" type="number" value={tpct} onChange={e=>setTpct(+e.target.value||0)}/>
+          <label className="calc-label">DataMartics Installation Cost (KES)</label>
+          <input className="calc-input" type="number" value={cost} onChange={e=>setCost(+e.target.value||0)}/>
+
+          <div style={{marginTop:20,padding:'18px 20px',background:'var(--s1)',border:'1px solid var(--b1)',borderRadius:3}}>
+            <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.12em',textTransform:'uppercase',marginBottom:12}}>Monthly Savings (Projected)</div>
+            <div className="roi-row"><span>Stockout reduction (40%)</span><span style={{color:'var(--green)'}}>KES {Math.round(stockSaving).toLocaleString()}</span></div>
+            <div className="roi-row"><span>Theft detection (30%)</span><span style={{color:'var(--green)'}}>KES {Math.round(theftSaving).toLocaleString()}</span></div>
+            <div className="roi-row" style={{borderBottom:'none'}}><span>Expiry prevention (est.)</span><span style={{color:'var(--green)'}}>KES 8,000</span></div>
+            <div style={{borderTop:'2px solid var(--b1)',marginTop:10,paddingTop:12}}>
+              <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',marginBottom:4,textTransform:'uppercase',letterSpacing:'.1em'}}>Total monthly value</div>
+              <div className="roi-big">KES {Math.round(total).toLocaleString()}</div>
+              <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',marginTop:10,textTransform:'uppercase',letterSpacing:'.1em'}}>Payback period</div>
+              <div style={{fontFamily:'var(--mono)',fontSize:24,color:'var(--amber)',marginTop:4}}>{payback} months</div>
+            </div>
+          </div>
+        </div>
+
+        {/* NGO Calculator + pricing */}
+        <div style={{display:'flex',flexDirection:'column',gap:16}}>
+          <div>
+            <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.15em',textTransform:'uppercase',marginBottom:14}}>NGO Calculator</div>
+            <label className="calc-label">Annual Budget (KES)</label>
+            <input className="calc-input" type="number" value={budget} onChange={e=>setBudget(+e.target.value||0)}/>
+            <label className="calc-label">Budget Variance (%)</label>
+            <input className="calc-input" type="number" value={bvar} onChange={e=>setBvar(+e.target.value||0)}/>
+            <div style={{marginTop:16,padding:'16px 18px',background:'var(--s1)',border:'1px solid var(--b1)',borderRadius:3}}>
+              <div className="roi-row"><span>Overrun prevented (50%)</span><span style={{color:'var(--green)'}}>KES {Math.round(budget*(bvar/100)*0.5).toLocaleString()}</span></div>
+              <div className="roi-row" style={{borderBottom:'none'}}><span>Compliance fine avoided</span><span style={{color:'var(--green)'}}>KES 3,200,000</span></div>
+              <div style={{borderTop:'2px solid var(--b1)',marginTop:10,paddingTop:12}}>
+                <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',marginBottom:4}}>Protected value</div>
+                <div className="roi-big">KES {Math.round(ngoProtected).toLocaleString()}</div>
+              </div>
+            </div>
+          </div>
+
+          <Card>
+            <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.12em',textTransform:'uppercase',marginBottom:12}}>Pricing</div>
+            {[
+              ['Software Starter','KES 25,000','one-time'],
+              ['Software Pro','KES 45,000','one-time'],
+              ['Hardware Bundle (RPi5)','KES 55,000','one-time'],
+              ['Annual Support','KES 5,000','/year'],
+            ].map(([name,price,note]) => (
+              <div key={name} style={{display:'flex',justifyContent:'space-between',padding:'7px 0',borderBottom:'1px solid var(--b1)',fontSize:13}}>
+                <span style={{color:'var(--t2)'}}>{name}</span>
+                <span style={{fontFamily:'var(--mono)'}}>{price} <span style={{color:'var(--t3)',fontSize:11}}>{note}</span></span>
+              </div>
+            ))}
+            <div style={{marginTop:10,padding:'8px 10px',background:'var(--rdim)',border:'1px solid #f0555520',borderRadius:2,fontFamily:'var(--mono)',fontSize:11,color:'var(--red)'}}>
+              vs. Cloud AI: KES 15–50K /month recurring
+            </div>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── SCENE 9: VERSATILITY ─────────────────────────────────────────────────────
+function Scene9() {
+  return (
+    <div className="scene-inner scroll-top">
+      <div className="eyebrow"><div className="eyebrow-line"/><span>Versatility</span></div>
+      <h2>One engine.<br/><span className="green">Every African business.</span></h2>
+      <p className="lead">JamboAid proved the engine handles maximum complexity. The same agent — different prompt context — serves any organisation.</p>
+      <div className="proof-grid">
+        <div className="proof-card">
+          <div className="proof-tag ngo">NGO · JamboAid</div>
+          <div style={{fontSize:13,color:'var(--t2)',lineHeight:1.5,marginBottom:10}}>Donor flows · borehole projects · field staff · compliance · medical logistics</div>
+          <div className="proof-insight">💡 "Borehole #12 is 15% over budget. Duplicate invoices from Okoye Drilling flagged."</div>
+          <div className="proof-insight" style={{marginTop:6}}>💡 "7 USAID reports overdue — KES 3.2M tranche at risk."</div>
+        </div>
+        <div className="proof-card">
+          <div className="proof-tag pharma">Pharmacy · Faraja Duka</div>
+          <div style={{fontSize:13,color:'var(--t2)',lineHeight:1.5,marginBottom:10}}>Inventory · theft detection · expiry · seasonal demand · supplier reorder</div>
+          <div className="proof-insight">💡 "Paracetamol stocks out in 3 days. Order from Regal Pharmaceuticals today."</div>
+          <div className="proof-insight" style={{marginTop:6}}>💡 "KES 45,000 at 9pm by Staff Imani — 6x above average. Investigate."</div>
+        </div>
+        <div className="proof-card">
+          <div className="proof-tag mfi">SACCO · Umoja Credit</div>
+          <div style={{fontSize:13,color:'var(--t2)',lineHeight:1.5,marginBottom:10}}>Loan portfolio · repayment rates · default risk · liquidity · branch performance</div>
+          <div className="proof-insight">💡 "Mathare branch repayment rate down 18% this quarter. 3 high-risk accounts."</div>
+          <div className="proof-insight" style={{marginTop:6}}>💡 "Liquidity ratio at 1.04x — below 1.2x threshold. Review disbursements."</div>
+        </div>
+      </div>
+      <div style={{marginTop:16,padding:'14px 18px',background:'var(--s1)',border:'1px solid var(--b1)',borderRadius:2,display:'flex',flexWrap:'wrap',gap:24}}>
+        {[['KES 25,000','One-time install'],['< 5 min','Setup time'],['100%','Offline capable'],['2–3 months','Payback period']].map(([num,label]) => (
+          <div key={label} style={{flex:'1 1 120px'}}>
+            <div style={{fontFamily:'var(--mono)',fontSize:22,fontWeight:600,color:'var(--green)',marginBottom:3}}>{num}</div>
+            <div style={{fontSize:12,color:'var(--t2)'}}>{label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── SCENE 10: SCALE & WHITE-LABEL ────────────────────────────────────────────
+function Scene10() {
+  return (
+    <div className="scene-inner scroll-top">
+      <div className="eyebrow"><div className="eyebrow-line"/><span>Scale</span></div>
+      <h2>From Nairobi<br/>to <span className="green">the continent.</span></h2>
+      <p className="lead" style={{marginBottom:8}}>DataMartics doesn't grow by building a sales team. It grows by becoming the technology inside products Africans already trust.</p>
+
+      <div className="scale-grid">
+        <div className="scale-card">
+          <div className="scale-num">Phase 1 · Months 1–6</div>
+          <div className="scale-title">Prove the model</div>
+          <div className="scale-body">Software-only installs on customers' existing servers. 2–3 white-label partners (1 bank, 1 telecom, 1 POS vendor). 200–300 direct Nairobi deployments. Validate product-market fit.</div>
+          <div style={{marginTop:12,fontFamily:'var(--mono)',fontSize:11,color:'var(--green)'}}>Target: 1,000–2,000 deployments · $150K–250K revenue</div>
+        </div>
+        <div className="scale-card">
+          <div className="scale-num">Phase 2 · Months 7–18</div>
+          <div className="scale-title">Hardware option</div>
+          <div className="scale-body">Pre-configured Raspberry Pi 5 edge devices for businesses without servers. Manufacturing cost $100–150/unit, sold at KES 35–55K. Partner with local Nairobi/Mombasa assemblers. Expand to Nigeria and Ghana.</div>
+          <div style={{marginTop:12,fontFamily:'var(--mono)',fontSize:11,color:'var(--green)'}}>Target: 5,000–10,000 deployments · $1M–2M revenue</div>
+        </div>
+        <div className="scale-card">
+          <div className="scale-num">Phase 3 · Months 19–36</div>
+          <div className="scale-title">Platform play</div>
+          <div className="scale-body">Open API for ecosystem developers. Industry-specific model packs. Franchise model — local entrepreneurs become certified installers. 8+ African countries via country white-label partners.</div>
+          <div style={{marginTop:12,fontFamily:'var(--mono)',fontSize:11,color:'var(--green)'}}>Target: 50,000+ businesses · $5M–8M revenue</div>
+        </div>
+      </div>
+
+      <div style={{marginTop:24,display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+        <Card>
+          <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.12em',textTransform:'uppercase',marginBottom:14}}>White-Label Partners</div>
+          <p style={{fontSize:13,color:'var(--t2)',lineHeight:1.6,marginBottom:14}}>
+            African SMEs trust <strong style={{color:'var(--t1)'}}>Safaricom, Equity Bank, MTN</strong> more than an unknown startup. Rather than spend years on brand recognition, DataMartics becomes the engine inside products they already use.
+          </p>
+          <div style={{fontFamily:'var(--mono)',fontSize:11,color:'var(--t3)',marginBottom:8}}>Partner pays KES 10–15K/deployment license. Sells at KES 30–45K under their brand.</div>
+          <div className="partner-row">
+            <span className="partner-tag tel">Safaricom</span>
+            <span className="partner-tag tel">MTN</span>
+            <span className="partner-tag tel">Airtel Africa</span>
+            <span className="partner-tag bank">Equity Bank</span>
+            <span className="partner-tag bank">KCB</span>
+            <span className="partner-tag sw">QuickBooks Africa</span>
+            <span className="partner-tag sw">Zoho SME</span>
+          </div>
+        </Card>
+
+        <Card>
+          <div style={{fontFamily:'var(--mono)',fontSize:10,color:'var(--t3)',letterSpacing:'.12em',textTransform:'uppercase',marginBottom:14}}>The 5-Year Vision</div>
+          {[
+            ['100,000+','African SMEs and NGOs running DataMartics'],
+            ['$500M+','Economic value created through reduced waste, better decisions'],
+            ['8+','African countries with local white-label partners'],
+            ['Swahili + French + Hausa','Multilingual intelligence for Africa\'s diversity'],
+          ].map(([num,desc]) => (
+            <div key={num} style={{display:'flex',gap:12,marginBottom:12,paddingBottom:12,borderBottom:'1px solid var(--b1)'}}>
+              <div style={{fontFamily:'var(--mono)',fontSize:14,fontWeight:600,color:'var(--green)',minWidth:80,flexShrink:0}}>{num}</div>
+              <div style={{fontSize:12,color:'var(--t2)',lineHeight:1.5}}>{desc}</div>
+            </div>
+          ))}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+// ── SCENE 11: END ─────────────────────────────────────────────────────────────
+function Scene11() {
+  return (
+    <div className="scene-inner center">
+      <div className="eyebrow" style={{justifyContent:'center'}}><div className="eyebrow-line"/><span>DataMartics</span><div className="eyebrow-line"/></div>
+      <div style={{fontSize:'clamp(32px,5vw,60px)',fontWeight:800,lineHeight:1.05,letterSpacing:'-.02em',marginBottom:32,maxWidth:800}}>
+        AI built <span className="green">for Africa</span>,<br/>by an African.
+      </div>
+      <p className="lead" style={{margin:'0 auto 36px',textAlign:'center'}}>
+        Not a cloud platform. Not a dashboard. A WhatsApp message at 6am that tells an NGO coordinator in Turkana her organisation is about to lose KES 3.2M — before she opens her laptop.
+      </p>
+      <div className="end-grid">
+        {[['40%','Stockout reduction'],['30%','Fraud detection rate'],['KES 25K','One-time cost'],['100%','Kenya DPA compliant']].map(([num,label]) => (
+          <div className="end-stat" key={label}><div className="end-num">{num}</div><div className="end-label">{label}</div></div>
+        ))}
+      </div>
+      <div style={{display:'flex',gap:12,flexWrap:'wrap',justifyContent:'center'}}>
+        <div style={{padding:'10px 24px',background:'var(--gdim)',border:'1px solid var(--green)',borderRadius:2,fontFamily:'var(--mono)',fontSize:11,color:'var(--green)',letterSpacing:'.15em',textTransform:'uppercase'}}>github.com/michaelorina</div>
+        <div style={{padding:'10px 24px',background:'var(--s1)',border:'1px solid var(--b1)',borderRadius:2,fontFamily:'var(--mono)',fontSize:11,color:'var(--t2)',letterSpacing:'.15em',textTransform:'uppercase'}}>datamartics.ai</div>
+      </div>
+      <p style={{marginTop:28,fontFamily:'var(--mono)',fontSize:11,color:'var(--t3)',letterSpacing:'.08em'}}>
+        Golang 1.21 · Llama 3.2 3B · Ollama · Africa's Talking · MySQL · Ubuntu Server 22.04
+      </p>
+    </div>
+  );
+}
+
+// ── APP ───────────────────────────────────────────────────────────────────────
+
+const SCENES = [
+  { label:'Introduction',     C: Scene0  },
+  { label:'The Problem',      C: Scene1  },
+  { label:'Meet JamboAid',    C: Scene2  },
+  { label:'How It Works',     C: Scene3  },
+  { label:'Live Analysis',    C: Scene4  },
+  { label:'The Output',       C: Scene5  },
+  { label:'Offline Mode',     C: Scene6  },
+  { label:'The Build',        C: Scene7  },
+  { label:'ROI',              C: Scene8  },
+  { label:'Versatility',      C: Scene9  },
+  { label:'Scale',            C: Scene10 },
+  { label:'DataMartics',      C: Scene11 },
+];
+
+function App() {
+  const [cur, setCur] = useState(0);
+
+  const go = useCallback((idx) => {
+    if (idx < 0 || idx >= SCENES.length) return;
+    setCur(idx);
+  }, []);
+
+  useEffect(() => {
+    const h = (e) => {
+      if (e.key === 'ArrowRight') go(cur + 1);
+      if (e.key === 'ArrowLeft')  go(cur - 1);
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [cur, go]);
+
+  return (
+    <>
+      <nav className="topnav">
+        <div className="logo">DataMartics<em>/</em>Edge</div>
+        <div className="scene-dots">
+          {SCENES.map((s,i) => (
+            <div key={i} className={`dot ${i===cur?'active':''}`} onClick={()=>go(i)} title={s.label}/>
+          ))}
+        </div>
+      </nav>
+
+      {SCENES.map(({C,label}, i) => (
+        <div key={i} className={`scene ${i===cur?'visible':'hidden'}`}>
+          {i === 4 ? <C onComplete={()=>{}} /> : <C/>}
+        </div>
+      ))}
+
+      <div className="botnav">
+        <div className="scene-label">
+          <span style={{color:'var(--green)'}}>{String(cur+1).padStart(2,'0')}</span>
+          {' / '}{String(SCENES.length).padStart(2,'0')}{' · '}{SCENES[cur].label}
+        </div>
+        <div className="nav-btns">
+          {cur > 0 && <button className="btn btn-outline" onClick={()=>go(cur-1)}>← Back</button>}
+          {cur < SCENES.length-1 && <button className="btn btn-green" onClick={()=>go(cur+1)}>Next →</button>}
+          {cur === SCENES.length-1 && <button className="btn btn-outline" onClick={()=>go(0)}>↺ Restart</button>}
+        </div>
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script>
 </body>
 </html>
